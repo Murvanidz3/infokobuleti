@@ -78,7 +78,11 @@ final class ReviewSummary
         return match ($field->type) {
             FieldType::Select => $this->labelFrom($choices, (string) $raw),
             FieldType::Multiselect => is_array($raw) ? $this->labelsFrom($choices, $raw) : null,
-            FieldType::Boolean => $raw === true || $raw === 1 || $raw === '1' ? __('account.wizard.yes') : null,
+            FieldType::Boolean => match (true) {
+                $raw === true || $raw === 1 || $raw === '1' => __('site.filters.yes'),
+                $raw === false || $raw === 0 || $raw === '0' => __('site.filters.no'),
+                default => null,
+            },
             FieldType::Photos, FieldType::Schema, FieldType::TranslatableText, FieldType::TranslatableTextarea => null,
             default => is_scalar($raw) ? (string) $raw : null,
         };

@@ -38,7 +38,7 @@
                 @if ($property->features->isNotEmpty())
                     <x-detail.section :title="__('site.real_estate.features')">
                         <ul class="grid grid-cols-2 gap-x-6 gap-y-3 xs:grid-cols-3">
-                            @foreach ($property->features as $feature)
+                            @foreach ($property->features->unique('slug') as $feature)
                                 <li class="flex items-center gap-2.5 text-[15px] text-navy"><x-icon :name="\App\View\Components\Icon::has($feature->icon) ? $feature->icon : 'check'" :size="18" class="shrink-0 text-sea" />{{ $feature->name }}</li>
                             @endforeach
                         </ul>

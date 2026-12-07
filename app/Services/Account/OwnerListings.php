@@ -57,7 +57,11 @@ class OwnerListings
         $query = $class::query()
             ->where('user_id', $user->getKey())
             ->where('status', '!=', ListingStatus::Archived->value)
-            ->with(in_array($type, ['classified', 'vacancy'], true) ? ['media', 'location', 'category'] : ['media', 'location']);
+            ->with(match ($type) {
+                'classified' => ['media', 'location', 'category.parent'],
+                'vacancy' => ['media', 'location', 'category'],
+                default => ['media', 'location'],
+            });
 
         if ($group !== null) {
             $this->applyGroup($query, $group);
@@ -200,7 +204,9 @@ class OwnerListings
                 'key' => $key,
                 'type' => $listing->getMorphClass(),
                 'id' => (int) $listing->getKey(),
-                'module' => __('account.types.'.$listing->getMorphClass()),
+                'module' => $listing instanceof Property && $listing->isVacation()
+                    ? __('nav.hotels')
+                    : __('account.types.'.$listing->getMorphClass()),
                 'title' => (string) $listing->getAttribute('title'),
                 'image' => method_exists($listing, 'coverUrl') ? $listing->coverUrl('thumb') : null,
                 'price' => $this->priceText($listing),

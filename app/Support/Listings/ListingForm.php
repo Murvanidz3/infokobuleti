@@ -6,6 +6,7 @@ use App\Enums\ApplyMethod;
 use App\Enums\CommercialSubtype;
 use App\Enums\Currency;
 use App\Enums\ListedBy;
+use App\Enums\PricePeriod;
 use App\Enums\PropertyDeal;
 use App\Enums\PropertyType;
 use App\Enums\SalaryPeriod;
@@ -18,7 +19,6 @@ use App\Models\Property;
 use App\Models\User;
 use App\Models\Vacancy;
 use App\Support\AttributeSchema;
-use App\Support\Geo\SeaDistance;
 use App\Support\GeorgianPhone;
 use Illuminate\Database\Eloquent\Model;
 
@@ -80,7 +80,7 @@ final class ListingForm
             ],
             'classified' => [
                 'parent_category_id' => '', 'child_category_id' => '', 'category_id' => '', 'condition' => '', 'attribute_values' => [],
-                'price' => '', 'currency' => Currency::GEL->value, 'negotiable' => false,
+                'price' => '', 'price_period' => '', 'currency' => Currency::GEL->value, 'negotiable' => false,
             ],
             'vacancy' => [
                 'category_id' => '', 'kind' => VacancyKind::Offer->value, 'employment_type' => '', 'experience' => '', 'languages' => ['ka'], 'benefits' => [],
@@ -126,6 +126,25 @@ final class ListingForm
             ],
             default => [],
         };
+    }
+
+    /**
+     * Server-only id of the listing being edited, so a stored null price period stays optional.
+     * Any id already on the form is dropped. Callers pass the locked edit id or the draft's
+     * listing_id, never a value that arrived from the browser.
+     *
+     * @param  array<string, mixed>  $form
+     * @return array<string, mixed>
+     */
+    public static function withEditingContext(array $form, ?int $listingId): array
+    {
+        unset($form['_listing_id']);
+
+        if ($listingId !== null && $listingId > 0) {
+            $form['_listing_id'] = $listingId;
+        }
+
+        return $form;
     }
 
     /**
@@ -262,6 +281,7 @@ final class ListingForm
                 'condition' => self::nullable($keep('condition', $form['condition'] ?? null)),
                 'attribute_values' => self::attributeValues($form),
                 'price' => self::float($form['price'] ?? null),
+                'price_period' => self::nullable($keep('price_period', $form['price_period'] ?? null)),
                 'currency' => $form['currency'] ?: Currency::GEL->value,
                 'negotiable' => (bool) ($form['negotiable'] ?? false),
                 'contact_name' => self::nullable($form['contact_name'] ?? null),
@@ -282,6 +302,7 @@ final class ListingForm
                 'apply_method' => $form['apply_method'],
                 'apply_phone' => self::phone($form['apply_phone'] ?? null),
                 'apply_email' => self::nullable($form['apply_email'] ?? null),
+                'contact_name' => self::nullable($form['contact_name'] ?? null),
             ],
             default => [],
         };
@@ -347,6 +368,7 @@ final class ListingForm
             'price' => self::number($listing->getAttribute('price')),
             'currency' => self::string($listing->currency),
             'negotiable' => (bool) $listing->negotiable,
+            'price_period' => $listing->price_period instanceof PricePeriod ? $listing->price_period->value : '',
         ];
     }
 
@@ -408,6 +430,8 @@ final class ListingForm
      */
     public static function normalize(string $type, array $form): array
     {
+        unset($form['_listing_id']);
+
         if ($type !== 'property') {
             return $form;
         }
@@ -465,6 +489,8 @@ final class ListingForm
             (array) $keep('utilities', $form['utilities'] ?? []),
             fn (mixed $item): bool => is_string($item) && $item !== '',
         ));
+        // Only an entered distance is stored. A non-vacation edit therefore clears a previously
+        // computed value; the field is not on that form.
         $enteredDistance = self::int($keep('distance_to_sea_m', $form['distance_to_sea_m'] ?? null));
 
         return [
@@ -488,7 +514,7 @@ final class ListingForm
                 ? ((string) ($form['listed_by'] ?: ListedBy::Owner->value))
                 : ListedBy::Owner->value,
             'guests' => self::int($keep('guests', $form['guests'] ?? null)),
-            'distance_to_sea_m' => $vacation && $enteredDistance !== null ? $enteredDistance : SeaDistance::meters($lat, $lng),
+            'distance_to_sea_m' => $enteredDistance,
             'check_in' => self::nullable($keep('check_in', $form['check_in'] ?? null)),
             'check_out' => self::nullable($keep('check_out', $form['check_out'] ?? null)),
             'stars' => self::int($keep('stars', $form['stars'] ?? null)),

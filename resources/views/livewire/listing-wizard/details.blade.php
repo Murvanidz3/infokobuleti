@@ -141,7 +141,7 @@
             @if ($this->shows('condition'))
                 <div>
                     <h2 class="text-[15px] font-semibold text-navy">{{ __('account.wizard.fields.condition') }} <span class="text-xs font-medium text-secondary">({{ __('components.optional') }})</span></h2>
-                    <x-account.choice-pills class="mt-3" model="form.condition" :options="$options['conditions']" :label="__('account.wizard.fields.condition')" />
+                    <x-account.choice-pills class="mt-3" model="form.condition" :options="$options['conditions']" :label="__('account.wizard.fields.condition')" :live="false" />
                 </div>
             @endif
             @if ($schemaFields !== [])
@@ -151,17 +151,17 @@
                         @if ($field['type'] === 'multiselect')
                             <div class="md:col-span-2">
                                 <h2 class="text-[13.5px] font-semibold text-navy">{{ $field['label'] }}</h2>
-                                <x-account.check-pills class="mt-2" :model="$key" :options="$field['choices']" :label="$field['label']" />
+                                <x-account.check-pills class="mt-2" :model="$key" :options="$field['choices']" :label="$field['label']" :live="false" />
                                 @error($key)<p class="mt-2 text-[13px] font-medium text-coral-pressed">{{ $message }}</p>@enderror
                             </div>
                         @elseif ($field['type'] === 'boolean')
                             <label class="flex min-h-12 cursor-pointer items-center gap-3 self-end text-[15px] text-navy">
-                                <input type="checkbox" wire:model.live="{{ $key }}" class="size-5 shrink-0 cursor-pointer rounded-[5px] accent-coral">{{ $field['label'] }}
+                                <input type="checkbox" wire:model="{{ $key }}" class="size-5 shrink-0 cursor-pointer rounded-[5px] accent-coral">{{ $field['label'] }}
                             </label>
                         @else
                             <x-form.field :label="$field['label'].($field['unit'] ? ' ('.$field['unit'].')' : '')" for="wizard-attr-{{ $field['key'] }}" :error="$errors->first($key)" :optional="! $field['required']">
                                 @if ($field['type'] === 'select')
-                                    <x-form.select name="attr_{{ $field['key'] }}" id="wizard-attr-{{ $field['key'] }}" wire:model.live="{{ $key }}" :options="$field['choices']" />
+                                    <x-form.select name="attr_{{ $field['key'] }}" id="wizard-attr-{{ $field['key'] }}" wire:model="{{ $key }}" :options="$field['choices']" />
                                 @else
                                     <input id="wizard-attr-{{ $field['key'] }}" type="{{ $field['type'] === 'number' ? 'number' : 'text' }}" @if ($field['type'] === 'number') inputmode="decimal" @endif wire:model.blur="{{ $key }}" class="{{ $control }} {{ $border($key) }}">
                                 @endif

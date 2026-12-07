@@ -10,7 +10,9 @@ use App\Models\Classified;
 use App\Services\PriceFormatter;
 use App\Support\AttributeSchema;
 use App\Support\Categories\CategoryTree;
+use App\Support\Categories\ClassifiedPageHeading;
 use App\Support\Listings\CardPresenter;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Livewire\Attributes\Url;
@@ -67,6 +69,14 @@ class ClassifiedIndex extends ListingIndex
     protected function viewName(): string
     {
         return 'livewire.listings.classifieds';
+    }
+
+    public function render(): View
+    {
+        $heading = ClassifiedPageHeading::forCategory($this->selectedCategory());
+        $this->js('document.title = '.json_encode($heading['documentTitle'], JSON_THROW_ON_ERROR));
+
+        return parent::render()->with('heading', $heading);
     }
 
     protected function filterProperties(): array

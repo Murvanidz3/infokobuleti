@@ -57,6 +57,12 @@ return [
         'restaurant' => 'Ресторан',
     ],
 
+    'classified_offer' => [
+        'goods' => 'Товары',
+        'service' => 'Услуга',
+        'rental' => 'Аренда',
+    ],
+
     'category_module' => [
         'classifieds' => 'Объявления',
         'vacancies' => 'Вакансии',
@@ -272,6 +278,14 @@ return [
         'moderator' => 'Модератор',
         'business' => 'Бизнес',
         'user' => 'Пользователь',
+    ],
+
+    'price_period' => [
+        'hour' => 'Час',
+        'day' => 'День',
+        'week' => 'Неделя',
+        'month' => 'Месяц',
+        'fixed' => 'Фиксированная',
     ],
 
     'salary_period' => [

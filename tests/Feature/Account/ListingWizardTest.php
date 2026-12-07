@@ -88,7 +88,7 @@ it('creates a property listing through all steps and sends it to moderation', fu
         ->currency->value->toBe('USD')
         ->contact_phone->toBe('+995599123456')
         ->location_id->toBe($this->location->id)
-        ->and($property->distance_to_sea_m)->toBeGreaterThan(0)->toBeLessThan(1500)
+        ->and($property->distance_to_sea_m)->toBeNull()
         ->and($property->getTranslation('title', 'ka'))->toBe('ოროთახიანი ბინა ზღვასთან')
         ->and($property->getMedia('gallery'))->toHaveCount(2)
         ->and(ListingDraft::query()->count())->toBe(0);

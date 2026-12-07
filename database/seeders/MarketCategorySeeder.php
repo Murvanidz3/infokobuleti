@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ClassifiedOffer;
 use App\Models\Category;
 use App\Support\Categories\CategoryTree;
 use Illuminate\Database\Seeder;
@@ -152,6 +153,12 @@ class MarketCategorySeeder extends Seeder
         if ($schema !== null) {
             $category->attribute_schema = $schema;
         }
+
+        $category->classified_offer = match ($slug) {
+            'momsaxureba', 'services' => ClassifiedOffer::Service,
+            'gaqiraveba' => ClassifiedOffer::Rental,
+            default => $category->classified_offer,
+        };
 
         $category->save();
 

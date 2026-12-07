@@ -2,10 +2,12 @@
 
 namespace App\Listings;
 
+use App\Enums\ClassifiedOffer;
 use App\Enums\PropertyDeal;
 use App\Enums\PropertyType;
 use App\Listings\Definitions\ApartmentDefinition;
 use App\Listings\Definitions\ClassifiedGoodsDefinition;
+use App\Listings\Definitions\ClassifiedRentalDefinition;
 use App\Listings\Definitions\ClassifiedServiceDefinition;
 use App\Listings\Definitions\CommercialDefinition;
 use App\Listings\Definitions\HouseDefinition;
@@ -44,8 +46,8 @@ final class Registry
     /** @var array<string, ListingDefinition> */
     private array $definitions;
 
-    /** @var array<int, bool> */
-    private array $serviceCategories = [];
+    /** @var array<int, string> */
+    private array $classifiedKeys = [];
 
     public function __construct()
     {
@@ -59,6 +61,7 @@ final class Registry
             new VacationDefinition,
             new ClassifiedGoodsDefinition,
             new ClassifiedServiceDefinition,
+            new ClassifiedRentalDefinition,
             new VacancyDefinition,
         ] as $definition) {
             $this->definitions[$definition->key()] = $definition;
@@ -111,7 +114,7 @@ final class Registry
     {
         $key = match ($module) {
             'property' => $this->propertyKey($form),
-            'classified' => $this->categoryIsService($form) ? 'classified.service' : 'classified.goods',
+            'classified' => $this->classifiedKey($form),
             'vacancy' => 'vacancy',
             default => throw new InvalidArgumentException("Unknown listing module [{$module}]."),
         };
@@ -152,44 +155,31 @@ final class Registry
     }
 
     /**
+     * Goods, unless the category or an ancestor is marked as a service or a rental.
+     *
      * @param  array<string, mixed>  $form
      */
-    private function categoryIsService(array $form): bool
+    private function classifiedKey(array $form): string
     {
         $id = $form['category_id'] ?? null;
 
         if (! is_numeric($id)) {
-            return false;
+            return 'classified.goods';
         }
 
         $categoryId = (int) $id;
 
-        if (array_key_exists($categoryId, $this->serviceCategories)) {
-            return $this->serviceCategories[$categoryId];
+        if (array_key_exists($categoryId, $this->classifiedKeys)) {
+            return $this->classifiedKeys[$categoryId];
         }
 
-        $isService = $this->categoryChainIsService($categoryId);
-        $this->serviceCategories[$categoryId] = $isService;
+        $category = Category::query()->find($categoryId);
+        $key = match ($category?->classifiedOffer()) {
+            ClassifiedOffer::Service => 'classified.service',
+            ClassifiedOffer::Rental => 'classified.rental',
+            default => 'classified.goods',
+        };
 
-        return $isService;
-    }
-
-    private function categoryChainIsService(int $categoryId): bool
-    {
-        for ($depth = 0; $depth < 8 && $categoryId > 0; $depth++) {
-            $category = Category::query()->find($categoryId);
-
-            if (! $category instanceof Category) {
-                return false;
-            }
-
-            if ($category->slug === ClassifiedServiceDefinition::CATEGORY_SLUG) {
-                return true;
-            }
-
-            $categoryId = (int) $category->parent_id;
-        }
-
-        return false;
+        return $this->classifiedKeys[$categoryId] = $key;
     }
 }

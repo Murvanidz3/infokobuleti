@@ -57,6 +57,12 @@ return [
         'restaurant' => 'Restaurant',
     ],
 
+    'classified_offer' => [
+        'goods' => 'Goods',
+        'service' => 'Service',
+        'rental' => 'Rental',
+    ],
+
     'category_module' => [
         'classifieds' => 'Classifieds',
         'vacancies' => 'Jobs',
@@ -272,6 +278,14 @@ return [
         'moderator' => 'Moderator',
         'business' => 'Business',
         'user' => 'User',
+    ],
+
+    'price_period' => [
+        'hour' => 'Hour',
+        'day' => 'Day',
+        'week' => 'Week',
+        'month' => 'Month',
+        'fixed' => 'Fixed',
     ],
 
     'salary_period' => [

@@ -28,6 +28,7 @@ use App\Listings\MediaRules;
 use App\Listings\PriceModel;
 use App\Listings\Registry;
 use App\Listings\ShowWhen;
+use App\Models\Classified;
 use Illuminate\Validation\Rule;
 
 /**
@@ -615,6 +616,43 @@ final class SharedFields
     }
 
     /**
+     * Hour, day, week, month, or a fixed quote. Required once a price is entered on a new listing.
+     * An existing classified whose period is still null may be saved without one: the column stays
+     * null and the card shows no suffix. The id is the server edit id from ListingForm::withEditingContext(), never a form value from the browser.
+     *
+     * @param  list<string>  $allowed
+     */
+    public static function pricePeriod(array $allowed): Field
+    {
+        return new Field(
+            name: 'price_period',
+            type: FieldType::Select,
+            required: false,
+            rules: fn (array $form): array => [
+                'price_period' => [self::pricePeriodRequired($form) ? 'required' : 'nullable', Rule::in($allowed)],
+            ],
+        );
+    }
+
+    /**
+     * @param  array<string, mixed>  $form
+     */
+    private static function pricePeriodRequired(array $form): bool
+    {
+        if (! filled($form['price'] ?? null)) {
+            return false;
+        }
+
+        $listingId = $form['_listing_id'] ?? null;
+
+        if (! is_numeric($listingId) || (int) $listingId < 1) {
+            return true;
+        }
+
+        return filled(Classified::query()->whereKey((int) $listingId)->value('price_period'));
+    }
+
+    /**
      * @return list<Field>
      */
     public static function contact(): array
@@ -705,6 +743,14 @@ final class SharedFields
                     'apply_email' => [($form['apply_method'] ?? '') === ApplyMethod::Email->value ? 'required' : 'nullable', 'email:rfc', 'max:190'],
                 ],
                 showWhen: ShowWhen::equals('apply_method', ApplyMethod::Email->value),
+            ),
+            new Field(
+                name: 'contact_name',
+                type: FieldType::Text,
+                required: false,
+                rules: fn (array $form): array => [
+                    'contact_name' => ['nullable', 'string', 'max:120'],
+                ],
             ),
         ];
     }
