@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Contracts\Listing;
 use App\Enums\ItemCondition;
+use App\Enums\PricePeriod;
 use App\Models\Concerns\Favoritable;
 use App\Models\Concerns\HasDailyStats;
 use App\Models\Concerns\HasLocation;
@@ -45,6 +46,7 @@ class Classified extends Model implements Listing, SearchableListing
     {
         return [
             'condition' => ItemCondition::class,
+            'price_period' => PricePeriod::class,
             'negotiable' => 'boolean',
             'attribute_values' => 'array',
             'legacy' => 'array',

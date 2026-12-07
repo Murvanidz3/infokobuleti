@@ -177,6 +177,7 @@ return [
         'own_vacancy' => 'You cannot apply to your own vacancy.',
         'sign_in' => 'Sign in to apply. It takes a minute.',
         'by_email' => 'Apply by email',
+        'by_phone' => 'Apply by phone',
         'cv_hint' => 'PDF or Word, up to 5 MB.',
         'fields' => [
             'contact_phone' => 'Phone',

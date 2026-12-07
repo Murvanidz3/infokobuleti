@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Categories;
 
 use App\Enums\CategoryModule;
+use App\Enums\ClassifiedOffer;
 use App\Enums\Permission;
 use App\Filament\NavigationGroup;
 use App\Filament\Support\ChecksPermission;
@@ -75,6 +76,12 @@ class CategoryResource extends Resource
                         })
                         ->getOptionLabelFromRecordUsing(fn (Category $category): string => Translatable::of($category, 'name')),
                     TextInput::make('slug')->helperText(__('admin.categories.slug_help'))->maxLength(120),
+                    Select::make('classified_offer')
+                        ->label(__('admin.categories.offer'))
+                        ->options(ClassifiedOffer::class)
+                        ->placeholder(__('admin.categories.offer_inherit'))
+                        ->helperText(__('admin.categories.offer_help'))
+                        ->visible(fn (callable $get): bool => $get('module') === CategoryModule::Classifieds->value || $get('module') === CategoryModule::Classifieds),
                     TextInput::make('icon')->maxLength(32),
                     Toggle::make('is_active')->default(true)->inline(false),
                 ])

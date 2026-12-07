@@ -200,7 +200,9 @@ class OwnerListings
                 'key' => $key,
                 'type' => $listing->getMorphClass(),
                 'id' => (int) $listing->getKey(),
-                'module' => __('account.types.'.$listing->getMorphClass()),
+                'module' => $listing instanceof Property && $listing->isVacation()
+                    ? __('nav.hotels')
+                    : __('account.types.'.$listing->getMorphClass()),
                 'title' => (string) $listing->getAttribute('title'),
                 'image' => method_exists($listing, 'coverUrl') ? $listing->coverUrl('thumb') : null,
                 'price' => $this->priceText($listing),

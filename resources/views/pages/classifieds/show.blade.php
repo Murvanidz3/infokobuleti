@@ -33,7 +33,9 @@
                         @if ($posted)
                             <span class="flex items-center gap-1.5"><x-icon name="clock" :size="16" class="text-navy" />{{ $posted->format('d.m.Y') }}</span>
                         @endif
-                        <span class="flex items-center gap-1.5"><x-icon name="eye" :size="16" class="text-navy" />{{ $classified->views_count }}</span>
+                        @if ($classified->views_count > 0)
+                            <span class="flex items-center gap-1.5"><x-icon name="eye" :size="16" class="text-navy" />{{ __('site.detail.views', ['count' => $classified->views_count]) }}</span>
+                        @endif
                     </p>
                 </div>
 

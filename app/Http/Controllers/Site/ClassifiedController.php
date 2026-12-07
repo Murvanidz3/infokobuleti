@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Site;
 
+use App\Enums\ClassifiedOffer;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Site\Concerns\ShowsListing;
 use App\Models\Classified;
@@ -44,7 +45,7 @@ class ClassifiedController extends Controller
             $attributes[] = ['icon' => 'tag', 'label' => $field['label'][app()->getLocale()] ?? $field['label']['ka'] ?? $field['key'], 'value' => $text];
         }
 
-        if ($classified->condition !== null) {
+        if ($classified->condition !== null && ($classified->category?->classifiedOffer() ?? ClassifiedOffer::Goods) === ClassifiedOffer::Goods) {
             array_unshift($attributes, ['icon' => 'check', 'label' => __('site.filters.condition'), 'value' => (string) $classified->condition->getLabel()]);
         }
 

@@ -615,6 +615,23 @@ final class SharedFields
     }
 
     /**
+     * Hour, day, week, month, or a fixed quote. Required once a price is entered.
+     *
+     * @param  list<string>  $allowed
+     */
+    public static function pricePeriod(array $allowed): Field
+    {
+        return new Field(
+            name: 'price_period',
+            type: FieldType::Select,
+            required: false,
+            rules: fn (array $form): array => [
+                'price_period' => [filled($form['price'] ?? null) ? 'required' : 'nullable', Rule::in($allowed)],
+            ],
+        );
+    }
+
+    /**
      * @return list<Field>
      */
     public static function contact(): array
@@ -705,6 +722,14 @@ final class SharedFields
                     'apply_email' => [($form['apply_method'] ?? '') === ApplyMethod::Email->value ? 'required' : 'nullable', 'email:rfc', 'max:190'],
                 ],
                 showWhen: ShowWhen::equals('apply_method', ApplyMethod::Email->value),
+            ),
+            new Field(
+                name: 'contact_name',
+                type: FieldType::Text,
+                required: false,
+                rules: fn (array $form): array => [
+                    'contact_name' => ['nullable', 'string', 'max:120'],
+                ],
             ),
         ];
     }

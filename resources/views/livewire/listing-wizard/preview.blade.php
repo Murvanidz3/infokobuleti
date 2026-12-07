@@ -27,6 +27,19 @@
         <p class="text-[13px] font-semibold text-secondary">{{ __('account.types.'.$type) }}</p>
         <h2 class="mt-1 font-serif text-[24px] leading-snug font-semibold text-navy">{{ $form['title']['ka'] ?? '' }}</h2>
         <p class="mt-3 text-[15px] leading-[1.7] whitespace-pre-line text-secondary">{{ \Illuminate\Support\Str::limit($form['description']['ka'] ?? '', 600) }}</p>
+        @foreach (['en', 'ru'] as $code)
+            @if (filled($form['title'][$code] ?? null) || filled($form['description'][$code] ?? null))
+                <div class="mt-4 border-t border-line pt-4">
+                    <p class="text-[12px] font-semibold tracking-wide text-secondary">{{ __('site.languages.'.$code) }}</p>
+                    @if (filled($form['title'][$code] ?? null))
+                        <h3 class="mt-1 text-[18px] font-semibold text-navy">{{ $form['title'][$code] }}</h3>
+                    @endif
+                    @if (filled($form['description'][$code] ?? null))
+                        <p class="mt-2 text-[15px] leading-[1.7] whitespace-pre-line text-secondary">{{ \Illuminate\Support\Str::limit($form['description'][$code], 600) }}</p>
+                    @endif
+                </div>
+            @endif
+        @endforeach
     </div>
 
     @if ($summary !== [])

@@ -32,6 +32,20 @@ it('does not reuse the slug of a soft-deleted listing', function () {
     expect(Property::factory()->create(['title' => ['ka' => 'ციტრუსი']])->slug)->toBe('tsitrusi-2');
 });
 
+it('romanizes ყ as q in a new slug', function () {
+    $property = Property::factory()->create(['title' => ['ka' => 'საცყობი ქობულეთში']]);
+
+    expect($property->slug)->toBe('satsqobi-qobuletshi');
+});
+
+it('does not rewrite a slug that was already stored', function () {
+    $property = Property::factory()->create(['slug' => 'test-satsyobi-qobuletshi', 'title' => ['ka' => 'საცყობი ქობულეთში']]);
+
+    $property->update(['title' => ['ka' => 'საცყობი ქობულეთში ახალი']]);
+
+    expect($property->fresh()->slug)->toBe('test-satsyobi-qobuletshi');
+});
+
 it('keeps the slug when the title changes', function () {
     $hotel = Property::factory()->create(['title' => ['ka' => 'კოლხეთი']]);
 

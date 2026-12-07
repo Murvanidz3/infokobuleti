@@ -26,6 +26,11 @@
                         @endif
                     </div>
                     <h1 class="font-serif text-[clamp(26px,2.8vw,38px)] leading-[1.22] font-semibold text-balance text-navy">{{ $vacancy->title }}</h1>
+                    @if ($gallery !== [])
+                        <div class="mt-6">
+                            <x-detail.gallery :images="$gallery" :title="$vacancy->title" />
+                        </div>
+                    @endif
                     <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14.5px] text-secondary">
                         <span class="flex items-center gap-1.5"><x-icon name="building" :size="16" class="text-navy" />{{ $owner['name'] }}</span>
                         <span class="flex items-center gap-1.5"><x-icon name="pin" :size="16" class="text-navy" />{{ $address }}</span>
@@ -90,7 +95,11 @@
                     @if ($appliesOnSite && ! $applied)
                         <x-button href="#apply" class="mt-4 w-full">{{ __('site.apply.title') }}</x-button>
                     @elseif ($vacancy->apply_method?->value === 'email' && $vacancy->apply_email)
-                        <x-button :href="'mailto:'.$vacancy->apply_email" icon="mail" class="mt-4 w-full">{{ __('site.apply.by_email') }}</x-button>
+                        <a href="mailto:{{ $vacancy->apply_email }}" class="mt-4 block text-[15px] font-semibold text-navy">{{ $vacancy->apply_email }}</a>
+                        <x-button :href="'mailto:'.$vacancy->apply_email" icon="mail" class="mt-3 w-full">{{ __('site.apply.by_email') }}</x-button>
+                    @elseif ($vacancy->apply_method?->value === 'phone' && $vacancy->apply_phone)
+                        <a href="tel:{{ preg_replace('/\s+/', '', $vacancy->apply_phone) }}" class="mt-4 block text-[15px] font-semibold text-navy">{{ $vacancy->apply_phone }}</a>
+                        <x-button :href="'tel:'.preg_replace('/\s+/', '', $vacancy->apply_phone)" icon="phone" class="mt-3 w-full">{{ __('site.apply.by_phone') }}</x-button>
                     @endif
                 </div>
                 <x-detail.owner :owner="$owner" type="vacancy" :id="$vacancy->id" :has-phone="$hasPhone" :title="$vacancy->title" />

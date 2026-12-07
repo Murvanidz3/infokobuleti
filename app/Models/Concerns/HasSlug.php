@@ -2,6 +2,7 @@
 
 namespace App\Models\Concerns;
 
+use App\Support\GeorgianTransliteration;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -28,7 +29,7 @@ trait HasSlug
 
     public function generateUniqueSlug(): string
     {
-        $base = Str::limit(Str::slug($this->slugSource()), 80, '');
+        $base = Str::limit(Str::slug(GeorgianTransliteration::prepare($this->slugSource())), 80, '');
         $base = rtrim($base, '-') ?: Str::lower(Str::random(8));
 
         $slug = $base;
