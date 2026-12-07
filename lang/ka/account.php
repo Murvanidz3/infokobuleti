@@ -282,6 +282,8 @@ return [
             'lng' => 'რუკაზე მონიშვნა',
             'photos' => 'ფოტოები',
             'price' => 'ფასი',
+            'price_per_night' => 'ფასი ღამეში',
+            'price_per_month' => 'ფასი თვეში',
             'price_period' => 'ფასის პერიოდი',
             'currency' => 'ვალუტა',
             'negotiable' => 'ფასი შეთანხმებით',

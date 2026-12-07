@@ -15,6 +15,7 @@ use App\Models\Property;
 use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\Account\OwnerListings;
+use App\Services\PriceFormatter;
 use App\Support\Listings\CardPresenter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -286,4 +287,52 @@ it('labels a vacation listing as vacation in the owner list', function () {
 
     expect($rows[$stay->id]['module'])->toBe(__('nav.hotels'))
         ->and($rows[$sale->id]['module'])->toBe(__('account.types.property'));
+});
+
+it('formats classified mileage in each locale', function () {
+    $category = Category::factory()->module(CategoryModule::Classifieds)->create([
+        'attribute_schema' => [
+            ['key' => 'mileage', 'type' => 'number', 'label' => ['ka' => 'გარბენი', 'en' => 'Mileage', 'ru' => 'Пробег'], 'unit' => 'km'],
+        ],
+    ]);
+    $classified = Classified::factory()->published()->create([
+        'category_id' => $category->id,
+        'attribute_values' => ['mileage' => 98000],
+        'title' => ['ka' => 'მანქანა', 'en' => 'Car', 'ru' => 'Машина'],
+    ]);
+
+    foreach (['ka', 'en', 'ru'] as $locale) {
+        app()->setLocale($locale);
+
+        $this->get(localized_route('classifieds.show', [$classified], $locale))
+            ->assertOk()
+            ->assertSee(app(PriceFormatter::class)->number(98000).' '.__('units.km'), false)
+            ->assertDontSee('98000 km', false);
+    }
+});
+
+it('hides the published date and the view count when a listing is not published', function () {
+    $owner = User::factory()->create();
+    $draft = Property::factory()->pending()->create([
+        'user_id' => $owner->id,
+        'views_count' => 0,
+        'published_at' => null,
+        'title' => ['ka' => 'გამოუქვეყნებელი ბინა', 'en' => 'Unpublished flat', 'ru' => 'Неопубликованная квартира'],
+    ]);
+
+    $this->actingAs($owner)
+        ->get(localized_route('real-estate.show', [$draft]))
+        ->assertOk()
+        ->assertDontSee(__('site.detail.published', ['date' => '—']), false)
+        ->assertDontSee(__('site.detail.views', ['count' => 0]), false);
+
+    $published = Property::factory()->published()->create([
+        'views_count' => 4,
+        'published_at' => '2026-12-01 12:00:00',
+    ]);
+
+    $this->get(localized_route('real-estate.show', [$published]))
+        ->assertOk()
+        ->assertSee(__('site.detail.published', ['date' => '01.12.2026']), false)
+        ->assertSee(__('site.detail.views', ['count' => 4]), false);
 });

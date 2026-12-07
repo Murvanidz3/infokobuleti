@@ -10,6 +10,8 @@ use App\Filament\Support\ListingAdmin;
 use App\Filament\Support\Translatable;
 use App\Models\Category;
 use App\Models\Classified;
+use App\Support\AttributeSchema;
+use App\Support\AttributeValue;
 use BackedEnum;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
@@ -93,11 +95,61 @@ class ClassifiedResource extends ListingResource
                     TextEntry::make('price')->formatStateUsing(fn ($state, Classified $record): string => number_format((float) $state, 0, '.', ' ').' '.$record->currency->value)->placeholder('—'),
                     TextEntry::make('condition')->badge()->placeholder('—'),
                     TextEntry::make('user.name')->label(__('admin.fields.owner')),
-                    KeyValueEntry::make('attribute_values')->columnSpanFull(),
+                    KeyValueEntry::make('attribute_values')
+                        ->getStateUsing(fn (Classified $record): array => self::labeledAttributes($record))
+                        ->columnSpanFull(),
                     TextEntry::make('description')->getStateUsing(fn (Classified $record): string => Translatable::of($record, 'description'))->columnSpanFull()->prose(),
                 ])
                 ->columns(4),
         ];
+    }
+
+    /**
+     * Stored attribute keys and choice values, shown with the category schema's labels.
+     *
+     * @return array<string, string>
+     */
+    public static function labeledAttributes(Classified $record): array
+    {
+        $record->loadMissing('category');
+        $fields = [];
+
+        foreach ($record->category?->schema()->fields() ?? [] as $field) {
+            $fields[$field['key']] = $field;
+        }
+
+        $labeled = [];
+
+        foreach ($record->attribute_values ?? [] as $key => $value) {
+            if ($value === null || $value === '' || $value === []) {
+                continue;
+            }
+
+            $field = $fields[(string) $key] ?? null;
+            $label = $field !== null ? AttributeSchema::label($field) : (string) $key;
+            $labeled[$label] = $field !== null ? self::attributeText($field, $value) : (is_scalar($value) ? (string) $value : '');
+        }
+
+        return $labeled;
+    }
+
+    /**
+     * @param  array<string, mixed>  $field
+     */
+    private static function attributeText(array $field, mixed $value): string
+    {
+        $choices = AttributeSchema::choices($field);
+
+        return match ($field['type'] ?? '') {
+            'boolean' => $value ? (string) __('site.filters.yes') : (string) __('site.filters.no'),
+            'select' => (string) ($choices[$value] ?? $value),
+            'multiselect' => implode(', ', array_map(
+                fn (mixed $item): string => (string) ($choices[$item] ?? $item),
+                (array) $value,
+            )),
+            'number' => AttributeValue::text($value, isset($field['unit']) ? (string) $field['unit'] : null),
+            default => (string) $value,
+        };
     }
 
     public static function categorySelect(CategoryModule $module): Select

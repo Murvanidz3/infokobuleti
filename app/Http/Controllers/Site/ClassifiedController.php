@@ -9,6 +9,7 @@ use App\Models\Classified;
 use App\Services\Favorites;
 use App\Services\Seo\StructuredData;
 use App\Support\AttributeSchema;
+use App\Support\AttributeValue;
 use App\Support\Listings\CardPresenter;
 use App\Support\Listings\Contact;
 use App\Support\Listings\DetailPresenter;
@@ -39,7 +40,7 @@ class ClassifiedController extends Controller
                 'boolean' => $value ? __('site.filters.yes') : __('site.filters.no'),
                 'select' => $choices[$value] ?? (string) $value,
                 'multiselect' => implode(', ', array_map(fn ($item): string => (string) ($choices[$item] ?? $item), (array) $value)),
-                default => (string) $value.(isset($field['unit']) ? ' '.$field['unit'] : ''),
+                default => AttributeValue::text($value, $field['unit'] ?? null),
             };
 
             $attributes[] = ['icon' => 'tag', 'label' => $field['label'][app()->getLocale()] ?? $field['label']['ka'] ?? $field['key'], 'value' => $text];

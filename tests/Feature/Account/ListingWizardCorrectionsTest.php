@@ -6,6 +6,8 @@ use App\Enums\CategoryModule;
 use App\Enums\ClassifiedOffer;
 use App\Enums\ItemCondition;
 use App\Enums\PricePeriod;
+use App\Enums\PropertyDeal;
+use App\Enums\PropertyType;
 use App\Enums\VacancyBenefit;
 use App\Livewire\ListingWizard;
 use App\Models\Amenity;
@@ -16,6 +18,8 @@ use App\Models\Location;
 use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\DateFormatter;
+use App\Services\PriceFormatter;
+use App\Support\AttributeValue;
 use App\Support\Listings\CardPresenter;
 use App\Support\Listings\ListingForm;
 use Database\Seeders\RoleSeeder;
@@ -186,11 +190,13 @@ it('hides condition for service and rental categories and stores a price period'
         ->set('form.price', '60')
         ->call('next')
         ->assertHasErrors('form.price_period')
+        ->assertSee(__('validation.required', ['attribute' => __('account.wizard.fields.price_period')]), false)
         ->set('form.price_period', $period)
         ->call('next')
         ->assertHasNoErrors()
         ->assertSee('60')
         ->assertSee(__('listing.per_'.$period))
+        ->assertDontSee(__('account.wizard.fields.price_period'))
         ->call('submit')
         ->assertHasNoErrors();
 
@@ -271,7 +277,8 @@ it('asks for a vacation price per night', function () {
         ->call('next')
         ->set('upload', UploadedFile::fake()->image('stay.jpg', 1200, 900))
         ->call('next')
-        ->assertSee(__('listing.per_night'))
+        ->assertSee(__('account.wizard.fields.price_per_night'))
+        ->assertDontSee('(/', false)
         ->assertDontSee(__('listing.per_day'));
 });
 
@@ -466,4 +473,71 @@ it('saves an edit draft that has no price period key', function () {
 
     expect($classified->fresh()->price_period)->toBeNull()
         ->and((float) $classified->fresh()->price)->toBe(80.0);
+});
+
+it('keeps a vacation draft title when the next step is blocked', function () {
+    Livewire::actingAs($this->user)->test(ListingWizard::class)
+        ->call('chooseVacation')
+        ->set('form.vacation_type', 'apartment')
+        ->call('next')
+        ->assertSee('wire:model="form.title.ka"', false)
+        ->assertDontSee('wire:model.blur="form.title', false)
+        ->set('form.title.ka', 'ზღვის ბინა')
+        ->call('next')
+        ->assertHasErrors('form.description.ka');
+
+    expect(ListingDraft::query()->where('user_id', $this->user->id)->whereNull('listing_id')->sole()->data['title']['ka'])->toBe('ზღვის ბინა');
+
+    Livewire::actingAs($this->user)->test(ListingWizard::class)
+        ->assertSee('ზღვის ბინა')
+        ->assertDontSee(__('account.listings.untitled'));
+});
+
+it('labels a monthly rent price without parentheses', function () {
+    Livewire::actingAs($this->user)->test(ListingWizard::class)
+        ->call('chooseType', 'property')
+        ->set('form.deal', PropertyDeal::Rent->value)
+        ->set('form.property_type', PropertyType::Apartment->value)
+        ->call('next')
+        ->set('form.title.ka', 'ბინა ქირით')
+        ->set('form.description.ka', 'დეტალური აღწერა, რომელიც აკმაყოფილებს მინიმალურ სიგრძეს.')
+        ->set('form.area_m2', '50')
+        ->call('next')
+        ->set('form.location_id', (string) $this->location->id)
+        ->call('setPin', 41.82, 41.78)
+        ->call('next')
+        ->set('upload', UploadedFile::fake()->image('flat.jpg', 1200, 900))
+        ->call('next')
+        ->assertSee(__('account.wizard.fields.price_per_month'))
+        ->assertDontSee('(/', false);
+});
+
+it('formats mileage on the review step', function () {
+    $cars = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'parent_id' => Category::factory()->create(['module' => CategoryModule::Classifieds, 'parent_id' => null])->id,
+        'attribute_schema' => [
+            ['key' => 'mileage', 'type' => 'number', 'label' => ['ka' => 'გარბენი', 'en' => 'Mileage', 'ru' => 'Пробег'], 'unit' => 'km'],
+        ],
+    ]);
+
+    Livewire::actingAs($this->user)->test(ListingWizard::class)
+        ->call('chooseType', 'classified')
+        ->set('form.parent_category_id', (string) $cars->parent_id)
+        ->set('form.category_id', (string) $cars->id)
+        ->set('form.attribute_values.mileage', '98000')
+        ->set('form.condition', ItemCondition::Used->value)
+        ->call('next')
+        ->assertSee('wire:model="form.title.ka"', false)
+        ->set('form.title.ka', 'ჰონდა')
+        ->set('form.description.ka', 'დეტალური აღწერა, რომელიც აკმაყოფილებს მინიმალურ სიგრძეს.')
+        ->call('next')
+        ->set('form.location_id', (string) $this->location->id)
+        ->call('next')
+        ->set('upload', UploadedFile::fake()->image('car.jpg', 1200, 900))
+        ->call('next')
+        ->call('next')
+        ->assertSee(AttributeValue::text(98000, 'km'), false)
+        ->assertDontSee('98000 km', false)
+        ->assertSee(app(PriceFormatter::class)->number(98000).' '.__('units.km'), false);
 });
