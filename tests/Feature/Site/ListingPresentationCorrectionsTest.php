@@ -118,6 +118,55 @@ it('names the classified category in the heading, breadcrumb and title', functio
         ->assertSee('Транспорт');
 });
 
+it('hides condition on a service or rental card when the category is not loaded', function (ClassifiedOffer $offer) {
+    $category = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'slug' => $offer->value.'-card',
+        'classified_offer' => $offer->value,
+        'name' => ['ka' => 'კატეგორია', 'en' => 'Category', 'ru' => 'Категория'],
+    ]);
+    $classified = Classified::factory()->published()->create([
+        'category_id' => $category->id,
+        'condition' => ItemCondition::Used,
+        'price' => 60,
+        'price_period' => null,
+        'negotiable' => false,
+    ]);
+    $classified->unsetRelations();
+    $classified->load(['media', 'location']);
+
+    $bare = app(CardPresenter::class)->classified($classified);
+
+    expect($classified->relationLoaded('category'))->toBeFalse()
+        ->and($bare['meta'])->not->toContain(ItemCondition::Used->getLabel());
+
+    $classified->load('category.parent');
+    $loaded = app(CardPresenter::class)->classified($classified);
+
+    expect($loaded['meta'])->not->toContain(ItemCondition::Used->getLabel())
+        ->and(app(CardPresenter::class)->classifiedPrice($classified))->not->toContain('/');
+})->with([
+    'service' => ClassifiedOffer::Service,
+    'rental' => ClassifiedOffer::Rental,
+]);
+
+it('shows condition on a goods card when its category is loaded', function () {
+    $category = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'slug' => 'goods-card',
+        'classified_offer' => ClassifiedOffer::Goods,
+        'name' => ['ka' => 'ნივთები', 'en' => 'Goods', 'ru' => 'Вещи'],
+    ]);
+    $classified = Classified::factory()->published()->create([
+        'category_id' => $category->id,
+        'condition' => ItemCondition::Used,
+        'negotiable' => false,
+    ]);
+    $classified->load(['media', 'location', 'category']);
+
+    expect(app(CardPresenter::class)->classified($classified)['meta'])->toContain(ItemCondition::Used->getLabel());
+});
+
 it('hides a zero view count and labels a positive one', function () {
     $quiet = Classified::factory()->published()->create(['title' => ['ka' => 'ჩუმი', 'en' => 'Quiet', 'ru' => 'Тихо']]);
     $quiet->forceFill(['views_count' => 0])->save();

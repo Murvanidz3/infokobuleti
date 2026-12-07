@@ -129,6 +129,21 @@ final class ListingForm
     }
 
     /**
+     * The listing being edited, so a stored null price period stays optional. Not a form field.
+     *
+     * @param  array<string, mixed>  $form
+     * @return array<string, mixed>
+     */
+    public static function withEditingContext(array $form, ?int $listingId): array
+    {
+        if ($listingId !== null) {
+            $form['_listing_id'] = $listingId;
+        }
+
+        return $form;
+    }
+
+    /**
      * Validation rules of one step, keyed "form.*".
      *
      * @param  array<string, mixed>  $form
@@ -468,6 +483,8 @@ final class ListingForm
             (array) $keep('utilities', $form['utilities'] ?? []),
             fn (mixed $item): bool => is_string($item) && $item !== '',
         ));
+        // Only an entered distance is stored. A non-vacation edit therefore clears a previously
+        // computed value; the field is not on that form.
         $enteredDistance = self::int($keep('distance_to_sea_m', $form['distance_to_sea_m'] ?? null));
 
         return [

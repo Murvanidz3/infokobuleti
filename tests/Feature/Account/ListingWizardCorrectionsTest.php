@@ -16,6 +16,8 @@ use App\Models\Location;
 use App\Models\User;
 use App\Models\Vacancy;
 use App\Services\DateFormatter;
+use App\Support\Listings\CardPresenter;
+use App\Support\Listings\ListingForm;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
@@ -108,7 +110,7 @@ it('keeps every car attribute when they are set together and one after another',
         ->assertSet('form.attribute_values.customs_cleared', true)
         ->call('next')
         ->assertSee('wire:model="form.attribute_values.fuel"', false)
-        ->assertDontSee('wire:model.live="form.attribute_values.fuel"', false)
+        ->assertDontSee('wire:model.live="form.attribute_values', false)
         ->set('form.title.ka', 'ტოიოტა ქემრი')
         ->set('form.title.en', 'Toyota Camry')
         ->set('form.description.ka', 'მეორადი ავტომობილი სრული ისტორიით და სერვისის წიგნაკით.')
@@ -304,4 +306,109 @@ it('uses the genitive of a Georgian attribute in format messages', function () {
 
     expect($regex->errors()->first('cadastral_code'))->toBe('საკადასტრო კოდის ფორმატი არასწორია.')
         ->and($dimensions->errors()->first('photo'))->toBe('სურათის ზომები არასწორია.');
+});
+
+it('saves a priced service or rental that has no price period yet', function (ClassifiedOffer $offer) {
+    $root = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'parent_id' => null,
+        'slug' => $offer->value.'-legacy',
+        'name' => ['ka' => 'ფესვი', 'en' => 'Root', 'ru' => 'Корень'],
+        'classified_offer' => $offer->value,
+    ]);
+    $child = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'parent_id' => $root->id,
+        'slug' => $offer->value.'-legacy-child',
+    ]);
+    $classified = Classified::factory()->published()->for($this->user)->create([
+        'category_id' => $child->id,
+        'location_id' => $this->location->id,
+        'price' => 60,
+        'price_period' => null,
+        'condition' => ItemCondition::Used,
+    ]);
+
+    Livewire::actingAs($this->user)->test(ListingWizard::class, ['editType' => 'classified', 'editId' => $classified->id])
+        ->assertSet('form.price_period', '')
+        ->set('step', 5)
+        ->call('next')
+        ->assertHasNoErrors()
+        ->call('submit')
+        ->assertHasNoErrors();
+
+    $saved = $classified->fresh();
+
+    expect($saved->price_period)->toBeNull()
+        ->and((float) $saved->price)->toBe(60.0)
+        ->and(app(CardPresenter::class)->classifiedPrice($saved))->not->toContain('/');
+})->with([
+    'service' => ClassifiedOffer::Service,
+    'rental' => ClassifiedOffer::Rental,
+]);
+
+it('opens a classified draft saved before price periods existed', function () {
+    $category = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'parent_id' => null,
+        'slug' => 'draft-services',
+        'classified_offer' => ClassifiedOffer::Service,
+    ]);
+    $classified = Classified::factory()->published()->for($this->user)->create([
+        'category_id' => $category->id,
+        'location_id' => $this->location->id,
+        'price' => 45,
+        'price_period' => null,
+    ]);
+    $data = ListingForm::fromListing($classified);
+    unset($data['price_period']);
+
+    $draft = ListingDraft::factory()->create([
+        'user_id' => $this->user->id,
+        'listing_type' => 'classified',
+        'listing_id' => null,
+        'step' => 5,
+        'data' => [...$data, '_reached' => 5],
+    ]);
+
+    Livewire::actingAs($this->user)->test(ListingWizard::class, ['draftId' => $draft->id])
+        ->assertHasNoErrors()
+        ->assertSet('step', 5)
+        ->assertSet('form.price', '45')
+        ->assertSet('form.price_period', '')
+        ->assertSee(__('account.wizard.fields.price_period'));
+});
+
+it('saves an edit draft that has no price period key', function () {
+    $category = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'parent_id' => null,
+        'slug' => 'draft-rentals',
+        'classified_offer' => ClassifiedOffer::Rental,
+    ]);
+    $classified = Classified::factory()->published()->for($this->user)->create([
+        'category_id' => $category->id,
+        'location_id' => $this->location->id,
+        'price' => 80,
+        'price_period' => null,
+    ]);
+    $data = ListingForm::fromListing($classified);
+    unset($data['price_period']);
+
+    ListingDraft::factory()->create([
+        'user_id' => $this->user->id,
+        'listing_type' => 'classified',
+        'listing_id' => $classified->id,
+        'step' => 6,
+        'data' => [...$data, '_reached' => 6],
+    ]);
+
+    Livewire::actingAs($this->user)->test(ListingWizard::class, ['editType' => 'classified', 'editId' => $classified->id])
+        ->assertSet('form.price_period', '')
+        ->assertHasNoErrors()
+        ->call('submit')
+        ->assertHasNoErrors();
+
+    expect($classified->fresh()->price_period)->toBeNull()
+        ->and((float) $classified->fresh()->price)->toBe(80.0);
 });

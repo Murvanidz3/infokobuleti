@@ -28,6 +28,7 @@ use App\Listings\MediaRules;
 use App\Listings\PriceModel;
 use App\Listings\Registry;
 use App\Listings\ShowWhen;
+use App\Models\Classified;
 use Illuminate\Validation\Rule;
 
 /**
@@ -615,7 +616,9 @@ final class SharedFields
     }
 
     /**
-     * Hour, day, week, month, or a fixed quote. Required once a price is entered.
+     * Hour, day, week, month, or a fixed quote. Required once a price is entered on a new listing.
+     * An existing classified whose period is still null may be saved without one: the column stays
+     * null and the card shows no suffix. ListingForm::withEditingContext() passes the id.
      *
      * @param  list<string>  $allowed
      */
@@ -626,9 +629,27 @@ final class SharedFields
             type: FieldType::Select,
             required: false,
             rules: fn (array $form): array => [
-                'price_period' => [filled($form['price'] ?? null) ? 'required' : 'nullable', Rule::in($allowed)],
+                'price_period' => [self::pricePeriodRequired($form) ? 'required' : 'nullable', Rule::in($allowed)],
             ],
         );
+    }
+
+    /**
+     * @param  array<string, mixed>  $form
+     */
+    private static function pricePeriodRequired(array $form): bool
+    {
+        if (! filled($form['price'] ?? null)) {
+            return false;
+        }
+
+        $listingId = $form['_listing_id'] ?? null;
+
+        if (! is_numeric($listingId) || (int) $listingId < 1) {
+            return true;
+        }
+
+        return filled(Classified::query()->whereKey((int) $listingId)->value('price_period'));
     }
 
     /**

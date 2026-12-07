@@ -38,11 +38,10 @@ class SubmitListing
     public function handle(User $user, ListingDraft $draft): Model&Listing
     {
         $type = (string) $draft->listing_type;
-        $form = $draft->data;
+        $form = ListingForm::normalize($type, $draft->data);
+        $rulesForm = ListingForm::withEditingContext($form, $draft->listing_id);
 
-        $form = ListingForm::normalize($type, $form);
-
-        Validator::make(['form' => $form], ListingForm::allRules($type, $form), [], ListingForm::validationAttributes($form))->validate();
+        Validator::make(['form' => $rulesForm], ListingForm::allRules($type, $rulesForm), [], ListingForm::validationAttributes($rulesForm))->validate();
 
         $editing = $draft->listing_id !== null ? $this->listings->find($user, $type, $draft->listing_id) : null;
 

@@ -122,7 +122,7 @@ class CardPresenter
      */
     public function classified(Classified $classified): array
     {
-        $category = $classified->category;
+        $category = $classified->relationLoaded('category') ? $classified->category : null;
         $published = $classified->published_at ?? $classified->created_at ?? Carbon::now();
 
         return [
@@ -135,7 +135,10 @@ class CardPresenter
             ])->filter()->implode(' · '),
             'price' => $this->classifiedPrice($classified),
             'time' => $this->dates->relative($published),
-            'icon' => collect([$category?->icon, $category?->parent?->icon])->first(fn (?string $icon): bool => Icon::has($icon)) ?? 'tag',
+            'icon' => collect([
+                $category?->icon,
+                $category !== null && $category->relationLoaded('parent') ? $category->parent?->icon : null,
+            ])->first(fn (?string $icon): bool => Icon::has($icon)) ?? 'tag',
             'isNew' => $published->greaterThan(Carbon::now()->subDay()),
             'url' => localized_route('classifieds.show', [$classified]),
             'image' => $classified->coverUrl('thumb'),
@@ -174,14 +177,14 @@ class CardPresenter
         return $key === null ? '' : (string) __($key);
     }
 
+    /**
+     * Condition is a goods fact. Hide it when the category is missing or not loaded, so a service
+     * or rental card cannot fall open to "used".
+     */
     private function showsItemCondition(Classified $classified): bool
     {
-        if ($classified->condition === null) {
+        if ($classified->condition === null || ! $classified->relationLoaded('category') || $classified->category === null) {
             return false;
-        }
-
-        if (! $classified->relationLoaded('category') || $classified->category === null) {
-            return ! $classified->relationLoaded('category');
         }
 
         return $classified->category->classifiedOffer() === ClassifiedOffer::Goods;

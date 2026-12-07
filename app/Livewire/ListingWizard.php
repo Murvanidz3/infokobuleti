@@ -458,7 +458,7 @@ class ListingWizard extends Component
             throw ValidationException::withMessages(['type' => __('account.wizard.choose_type')]);
         }
 
-        $rules = ListingForm::rules($this->type, $step, $this->form);
+        $rules = ListingForm::rules($this->type, $step, ListingForm::withEditingContext($this->form, $this->editId));
 
         if ($rules !== []) {
             $this->validate($rules, [], ListingForm::validationAttributes($this->form));
