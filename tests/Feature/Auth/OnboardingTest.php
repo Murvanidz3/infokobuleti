@@ -1,8 +1,6 @@
 <?php
 
 use App\Enums\AccountType;
-use App\Enums\BusinessType;
-use App\Enums\Role;
 use App\Livewire\Onboarding;
 use App\Models\User;
 use Database\Seeders\RoleSeeder;
@@ -26,6 +24,7 @@ it('saves an individual account and returns to the intended page', function () {
         ->withQueryParams([])
         ->test(Onboarding::class)
         ->assertDontSee(__('auth.onboarding.email_hint'))
+        ->assertDontSee(__('auth.onboarding.account_type'))
         ->set('firstName', '  Giorgi ')
         ->set('lastName', 'Tsintsadze ')
         ->call('save')
@@ -38,37 +37,103 @@ it('saves an individual account and returns to the intended page', function () {
         ->onboarded_at->not->toBeNull();
 });
 
-it('creates the business profile for business accounts', function () {
-    $user = User::factory()->notOnboarded()->create();
+it('verifies the phone for a Google account and returns to the intended page', function () {
+    $user = User::factory()->google()->notOnboarded()->create(['name' => 'Nino Beridze']);
+    session(['url.intended' => url('/account/security')]);
 
-    Livewire::actingAs($user)
+    $component = Livewire::actingAs($user)
         ->test(Onboarding::class)
-        ->set('firstName', 'Tamar')
-        ->set('lastName', 'Khalvashi')
-        ->set('accountType', 'business')
+        ->assertSet('firstName', 'Nino')
+        ->assertSet('lastName', 'Beridze')
+        ->assertDontSee(__('auth.onboarding.account_type'))
+        ->assertSee('+995', false)
+        ->set('firstName', 'Nino')
+        ->set('lastName', 'Beridze')
+        ->set('phone', '555 12 34 56')
         ->call('save')
-        ->assertHasErrors(['businessType', 'businessName'])
-        ->set('businessType', BusinessType::Hotel->value)
-        ->set('businessName', 'Hotel Sanapiro')
-        ->call('save')
-        ->assertHasNoErrors();
+        ->assertHasNoErrors()
+        ->assertSet('step', 'code')
+        ->assertSee(__('auth.otp.code_label'));
 
-    $user->refresh();
+    expect($user->fresh()->onboarded_at)->toBeNull();
+    expect(smsGateway()->last()['to'])->toBe('+995555123456');
 
-    expect($user->account_type)->toBe(AccountType::Business)
-        ->and($user->hasRole(Role::Business->value))->toBeTrue()
-        ->and($user->businessProfiles()->sole())->type->toBe(BusinessType::Hotel)->name->toBe('Hotel Sanapiro')->phone->toBe($user->phone);
+    $component->set('code', lastSmsCode())
+        ->call('confirm')
+        ->assertHasNoErrors()
+        ->assertRedirect(url('/account/security'));
+
+    expect($user->fresh())
+        ->name->toBe('Nino Beridze')
+        ->phone->toBe('+995555123456')
+        ->phone_verified_at->not->toBeNull()
+        ->onboarded_at->not->toBeNull()
+        ->account_type->toBe(AccountType::Individual);
 });
 
-it('asks Google accounts for a phone after onboarding', function () {
+it('rejects an invalid phone and does not send an SMS', function () {
     $user = User::factory()->google()->notOnboarded()->create(['name' => 'Nino Beridze']);
 
     Livewire::actingAs($user)
         ->test(Onboarding::class)
-        ->assertSet('firstName', 'Nino')
-        ->assertSet('lastName', 'Beridze')
+        ->set('phone', '123')
         ->call('save')
-        ->assertRedirect(url('/account/phone'));
+        ->assertHasErrors(['phone' => __('auth.phone.invalid')]);
+
+    expect(smsGateway()->messages)->toBeEmpty();
+    expect($user->fresh()->onboarded_at)->toBeNull();
+});
+
+it('rejects a phone that belongs to another account', function () {
+    User::factory()->create(['phone' => '+995555123456']);
+    $user = User::factory()->google()->notOnboarded()->create(['name' => 'Nino Beridze']);
+
+    $component = Livewire::actingAs($user)
+        ->test(Onboarding::class)
+        ->set('phone', '555 12 34 56')
+        ->call('save')
+        ->assertHasErrors(['phone']);
+
+    expect($component->errors()->first('phone'))->toBe(__('auth.phone.taken'));
+    expect(smsGateway()->messages)->toBeEmpty();
+    expect($user->fresh()->onboarded_at)->toBeNull();
+});
+
+it('rejects a wrong SMS code and leaves onboarding unfinished', function () {
+    $user = User::factory()->google()->notOnboarded()->create(['name' => 'Nino Beridze']);
+
+    $component = Livewire::actingAs($user)
+        ->test(Onboarding::class)
+        ->set('phone', '555 12 34 56')
+        ->call('save')
+        ->assertSet('step', 'code');
+
+    $wrong = lastSmsCode() === '0000' ? '1111' : '0000';
+
+    $component->set('code', $wrong)
+        ->call('confirm')
+        ->assertHasErrors(['code' => trans_choice('enums.otp_error.invalid', 4, ['count' => 4])]);
+
+    expect($user->fresh())
+        ->onboarded_at->toBeNull()
+        ->phone->toBeNull();
+});
+
+it('lets a Google account finish onboarding without a phone', function () {
+    $user = User::factory()->google()->notOnboarded()->create(['name' => 'Nino Beridze']);
+    session(['url.intended' => url('/account/security')]);
+
+    Livewire::actingAs($user)
+        ->test(Onboarding::class)
+        ->assertSee(__('auth.phone.skip'))
+        ->call('skip')
+        ->assertHasNoErrors()
+        ->assertRedirect(url('/account/security'));
+
+    expect($user->fresh())
+        ->onboarded_at->not->toBeNull()
+        ->phone->toBeNull()
+        ->account_type->toBe(AccountType::Individual);
 });
 
 it('validates the name in the page language', function () {
@@ -91,6 +156,8 @@ it('asks phone sign-ups for their email and keeps it unverified', function () {
     $component = Livewire::actingAs($user)
         ->test(Onboarding::class)
         ->assertSee(__('auth.onboarding.email_hint'))
+        ->assertDontSee('5XX XX XX XX', false)
+        ->assertDontSee(__('auth.onboarding.account_type'))
         ->set('firstName', 'Nino')
         ->set('lastName', 'Beridze')
         ->call('save')
@@ -107,7 +174,8 @@ it('asks phone sign-ups for their email and keeps it unverified', function () {
         ->name->toBe('Nino Beridze')
         ->email->toBe('nino@example.com')
         ->email_verified_at->toBeNull()
-        ->onboarded_at->not->toBeNull();
+        ->onboarded_at->not->toBeNull()
+        ->account_type->toBe(AccountType::Individual);
 });
 
 it('signs up a new number end to end: code, then onboarding', function () {
@@ -121,4 +189,9 @@ it('signs up a new number end to end: code, then onboarding', function () {
     expect($user)->onboarded_at->toBeNull()->phone_verified_at->not->toBeNull();
 
     $this->get('/account/security')->assertRedirect('/onboarding');
+
+    Livewire::actingAs($user)
+        ->test(Onboarding::class)
+        ->assertDontSee('5XX XX XX XX', false)
+        ->assertSee(__('auth.onboarding.email'));
 });

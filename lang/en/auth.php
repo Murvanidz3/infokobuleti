@@ -74,11 +74,9 @@ return [
         'email' => 'Email',
         'email_hint' => 'For notifications and receipts. Not shown to others.',
         'email_taken' => 'This email belongs to another account. If it is yours, sign in with Google.',
+        'phone' => 'Mobile number',
+        'phone_hint' => 'We will text you a code.',
         'account_type' => 'Account type',
-        'account_type_hint' => [
-            'individual' => 'For personal listings',
-            'business' => 'Hotel, agency, employer or service',
-        ],
         'business_type' => 'Business type',
         'business_name' => 'Business name',
         'submit' => 'Continue',
