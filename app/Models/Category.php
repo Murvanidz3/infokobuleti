@@ -93,11 +93,17 @@ class Category extends Model
     {
         $category = $this;
 
-        while ($category !== null && blank($category->attribute_schema)) {
-            $category = $category->parent;
+        for ($depth = 0; $depth < 8 && $category !== null && blank($category->attribute_schema); $depth++) {
+            if ($category->parent_id === null) {
+                break;
+            }
+
+            $category = $category->relationLoaded('parent')
+                ? $category->getRelation('parent')
+                : static::query()->find($category->parent_id);
         }
 
-        return new AttributeSchema($category->attribute_schema ?? []);
+        return new AttributeSchema($category?->attribute_schema ?? []);
     }
 
     /**
