@@ -76,7 +76,7 @@ class PageResource extends Resource
         return $table
             ->columns([
                 TextColumn::make('title')->getStateUsing(fn (Page $record): string => Translatable::of($record, 'title'))->weight('medium'),
-                TextColumn::make('slug')->prefix('/'),
+                TextColumn::make('slug')->formatStateUsing(fn (string $state): string => localized_route('pages.show', ['page' => $state], absolute: false)),
                 ToggleColumn::make('is_published'),
                 TextColumn::make('updated_at')->dateTime('d.m.Y H:i')->sortable(),
             ])

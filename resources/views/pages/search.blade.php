@@ -10,6 +10,8 @@
         </div>
     </div>
 
+    <x-ad-banner placement="listing_results" class="container-page" />
+
     <div class="container-page py-8 pb-[clamp(56px,6vw,96px)]">
         @if ($query === '' || mb_strlen($query) < 2)
             <x-empty-state icon="search" :title="__('site.search.start_title')" :text="__('site.search.start_text')" />

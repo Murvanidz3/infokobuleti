@@ -51,6 +51,17 @@ class ListingPolicy
         return $this->owns($user, $listing);
     }
 
+    /**
+     * An owner cannot flag their own listing. Guests are not checked here; the report
+     * controller applies the same owner rule before it stores the complaint.
+     */
+    public function report(User $user, Model $listing): bool
+    {
+        $ownerId = $listing->getAttribute('user_id');
+
+        return $ownerId === null || (int) $ownerId !== (int) $user->getKey();
+    }
+
     private function owns(User $user, Model $listing): bool
     {
         return ! $user->is_blocked && (int) $listing->getAttribute('user_id') === (int) $user->getKey();

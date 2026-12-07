@@ -98,6 +98,7 @@ class AppServiceProvider extends ServiceProvider
         'sms_campaign' => Models\SmsCampaign::class,
         'sms_template' => Models\SmsTemplate::class,
         'sms_opt_out' => Models\SmsOptOut::class,
+        'report' => Models\Report::class,
     ];
 
     /**
@@ -108,6 +109,7 @@ class AppServiceProvider extends ServiceProvider
     private const array PUBLIC_MODELS = [
         Models\Property::class, Models\Classified::class, Models\Vacancy::class,
         Models\Place::class, Models\Article::class, Models\Event::class, Models\Category::class, Models\Setting::class,
+        Models\Banner::class,
     ];
 
     /**

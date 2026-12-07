@@ -8,9 +8,13 @@ use App\Enums\ReportStatus;
 use App\Filament\NavigationGroup;
 use App\Filament\Resources\Reviews\ReviewResource;
 use App\Filament\Support\ChecksPermission;
+use App\Filament\Support\ReportLinks;
 use App\Models\Report;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Actions\BulkActionGroup;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -23,6 +27,9 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
 use UnitEnum;
 
 /**
@@ -50,6 +57,16 @@ class ReportResource extends Resource
     public static function canCreate(): bool
     {
         return false;
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return static::canAccess();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return static::canAccess();
     }
 
     public static function getModelLabel(): string
@@ -94,8 +111,8 @@ class ReportResource extends Resource
             ->columns([
                 TextColumn::make('created_at')->dateTime('d.m.Y H:i')->sortable(),
                 TextColumn::make('reportable_type')->label(__('admin.fields.subject'))
-                    ->formatStateUsing(fn ($state, Report $record): string => __('admin.morph.'.$state).': '.ReviewResource::subjectTitle($record->reportable))
-                    ->limit(50),
+                    ->html()
+                    ->formatStateUsing(fn ($state, Report $record): HtmlString => self::subjectLinks($state, $record)),
                 TextColumn::make('reason')->badge()->color('gray'),
                 TextColumn::make('comment')->limit(60)->wrap()->toggleable(),
                 TextColumn::make('user.name')->label(__('admin.fields.reporter'))->placeholder('—')->toggleable(),
@@ -119,18 +136,44 @@ class ReportResource extends Resource
                         Textarea::make('resolution_note')->rows(3),
                     ])
                     ->action(function (Report $record, array $data): void {
-                        $record->forceFill([
-                            'status' => $data['status'],
-                            'resolution_note' => $data['resolution_note'] ?? null,
-                            'handled_by' => auth()->id(),
-                            'handled_at' => now(),
-                        ])->save();
+                        DB::transaction(function () use ($record, $data): void {
+                            $record->forceFill([
+                                'status' => $data['status'],
+                                'resolution_note' => $data['resolution_note'] ?? null,
+                                'handled_by' => auth()->id(),
+                                'handled_at' => now(),
+                            ])->save();
+                        });
 
                         Notification::make()->success()->title(__('admin.saved'))->send();
                     }),
                 ViewAction::make(),
+                DeleteAction::make()->requiresConfirmation(),
+            ])
+            ->toolbarActions([
+                BulkActionGroup::make([
+                    DeleteBulkAction::make()->requiresConfirmation(),
+                ]),
             ])
             ->defaultSort('created_at', 'desc');
+    }
+
+    private static function subjectLinks(mixed $state, Report $record): HtmlString
+    {
+        $label = e(__('admin.morph.'.$state).': '.ReviewResource::subjectTitle($record->reportable));
+        $links = [];
+        $admin = ReportLinks::admin($record->reportable);
+        $public = ReportLinks::public($record->reportable);
+
+        if ($admin !== null) {
+            $links[] = '<a href="'.e($admin).'" class="text-primary-600 underline">'.e(__('admin.reports.edit')).'</a>';
+        }
+
+        if ($public !== null) {
+            $links[] = '<a href="'.e($public).'" target="_blank" rel="noopener" class="text-primary-600 underline">'.e(__('admin.reports.view')).'</a>';
+        }
+
+        return new HtmlString($label.($links === [] ? '' : ' · '.implode(' · ', $links)));
     }
 
     public static function getPages(): array

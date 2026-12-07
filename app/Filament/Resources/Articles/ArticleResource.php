@@ -51,6 +51,7 @@ class ArticleResource extends ListingResource
                 'body' => fn (string $name) => RichEditor::make($name)
                     ->toolbarButtons([['bold', 'italic', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList', 'blockquote'], ['undo', 'redo']]),
             ], required: ['title']),
+            ListingAdmin::galleryField(),
             Section::make(__('admin.sections.details'))
                 ->schema([
                     ClassifiedResource::categorySelect(CategoryModule::News),

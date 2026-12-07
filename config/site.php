@@ -22,6 +22,7 @@ return [
         'advertising' => ['contact', ['topic' => 'advertising']],
         'terms' => ['pages.show', ['page' => 'terms']],
         'privacy' => ['pages.show', ['page' => 'privacy']],
+        'cookies' => ['pages.show', ['page' => 'cookies']],
         'help' => ['contact', []],
     ],
 

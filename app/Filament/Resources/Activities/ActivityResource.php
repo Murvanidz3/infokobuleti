@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Activities;
 use App\Enums\Permission;
 use App\Filament\NavigationGroup;
 use App\Filament\RelationManagers\ActivitiesRelationManager;
+use App\Filament\Support\ActivityText;
 use App\Filament\Support\ChecksPermission;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -63,8 +64,8 @@ class ActivityResource extends Resource
             TextEntry::make('created_at')->label(__('admin.activity.when'))->dateTime('d.m.Y H:i:s'),
             TextEntry::make('causer.name')->label(__('admin.activity.who'))->placeholder('—'),
             TextEntry::make('subject_type')->label(__('admin.fields.subject'))->formatStateUsing(fn (?string $state, Activity $record): string => $state ? __('admin.morph.'.$state).' #'.$record->subject_id : '—'),
-            TextEntry::make('event')->label(__('admin.activity.event'))->badge(),
-            TextEntry::make('description')->label(__('admin.activity.description'))->columnSpanFull(),
+            TextEntry::make('event')->label(__('admin.activity.event'))->badge()->formatStateUsing(fn (?string $state): string => ActivityText::event($state)),
+            TextEntry::make('description')->label(__('admin.activity.description'))->formatStateUsing(fn ($state, Activity $record): string => ActivityText::description($record))->columnSpanFull(),
             KeyValueEntry::make('changes')->label(__('admin.activity.changes'))->getStateUsing(fn (Activity $record): array => ActivitiesRelationManager::flattenChanges($record))->columnSpanFull(),
         ])->columns(4);
     }
@@ -77,14 +78,15 @@ class ActivityResource extends Resource
                 TextColumn::make('created_at')->label(__('admin.activity.when'))->dateTime('d.m.Y H:i')->sortable(),
                 TextColumn::make('causer.name')->label(__('admin.activity.who'))->placeholder('—')->searchable(),
                 TextColumn::make('log_name')->label(__('admin.activity.log'))->badge(),
-                TextColumn::make('event')->label(__('admin.activity.event'))->badge()->color('gray'),
+                TextColumn::make('event')->label(__('admin.activity.event'))->badge()->color('gray')->formatStateUsing(fn (?string $state): string => ActivityText::event($state)),
                 TextColumn::make('subject_type')->label(__('admin.fields.subject'))->formatStateUsing(fn (?string $state, Activity $record): string => $state ? __('admin.morph.'.$state).' #'.$record->subject_id : '—'),
-                TextColumn::make('description')->label(__('admin.activity.description'))->limit(60),
+                TextColumn::make('description')->label(__('admin.activity.description'))->formatStateUsing(fn ($state, Activity $record): string => ActivityText::description($record))->limit(80)->wrap(),
             ])
             ->filters([
                 SelectFilter::make('log_name')->label(__('admin.activity.log'))->options(['admin' => 'admin', 'moderation' => 'moderation']),
             ])
             ->recordActions([ViewAction::make()])
+            ->emptyStateHeading(__('admin.activity.empty'))
             ->defaultSort('created_at', 'desc');
     }
 

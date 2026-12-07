@@ -6,6 +6,7 @@ use App\Http\Middleware\SetLocale;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Illuminate\Support\Arr;
 
 /**
  * Registers locale-prefixed route groups and builds URLs between them.
@@ -98,10 +99,24 @@ class LocaleRouter
             $target = $this->routeName($this->baseName($name), $locale);
 
             if ($this->router->has($target)) {
-                $url = route($target, $current->parameters());
-                $query = $withQuery ? $request->getQueryString() : null;
+                $names = $this->router->getRoutes()->getByName($target)?->parameterNames() ?? [];
+                $parameters = [];
 
-                return $query ? $url.'?'.$query : $url;
+                foreach ($names as $parameter) {
+                    if ($current->hasParameter($parameter)) {
+                        $parameters[$parameter] = $current->parameter($parameter);
+                    }
+                }
+
+                $url = route($target, $parameters);
+
+                if (! $withQuery) {
+                    return $url;
+                }
+
+                $query = Arr::except($request->query(), $names);
+
+                return $query === [] ? $url : $url.(str_contains($url, '?') ? '&' : '?').Arr::query($query);
             }
         }
 

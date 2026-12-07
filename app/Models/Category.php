@@ -87,6 +87,22 @@ class Category extends Model
     }
 
     /**
+     * @return HasMany<Article, $this>
+     */
+    public function articles(): HasMany
+    {
+        return $this->hasMany(Article::class);
+    }
+
+    /**
+     * @return HasMany<Event, $this>
+     */
+    public function events(): HasMany
+    {
+        return $this->hasMany(Event::class);
+    }
+
+    /**
      * The category's own schema, or the nearest ancestor's when it has none.
      */
     public function schema(): AttributeSchema

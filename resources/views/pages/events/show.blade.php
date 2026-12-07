@@ -15,7 +15,7 @@
                 <x-badge variant="tint" class="mb-2">{{ $card['tag'] }}</x-badge>
                 <h1 class="font-serif text-[clamp(28px,3vw,40px)] leading-[1.2] font-semibold text-balance text-navy">{{ $event->title }}</h1>
             </div>
-            <x-detail.actions type="event" :id="$event->id" :title="$event->title" :saved="$saved" />
+            <x-detail.actions type="event" :id="$event->id" :title="$event->title" :saved="$saved" :owner-id="$event->user_id" />
         </div>
 
         <x-detail.gallery :images="$gallery" :title="$event->title" />
@@ -55,6 +55,7 @@
                         <span class="flex items-center gap-2"><x-icon name="compass" :size="18" />{{ $event->place->title }}</span><x-icon name="arrow-right" :size="16" />
                     </a>
                 @endif
+                <x-ad-banner placement="listing_sidebar" />
             </aside>
         </div>
 

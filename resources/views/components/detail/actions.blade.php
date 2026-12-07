@@ -5,7 +5,12 @@
     'saved' => false,
     'favorite' => true,
     'report' => true,
+    'ownerId' => null,
 ])
+
+@php
+    $showReport = $report && (! auth()->check() || $ownerId === null || (int) auth()->id() !== (int) $ownerId);
+@endphp
 
 @php
     $button = 'inline-flex min-h-10 items-center gap-2 rounded-full border border-line bg-white px-3.5 text-[13.5px] font-semibold text-navy transition-colors duration-200 hover:border-line-strong';
@@ -22,7 +27,7 @@
     <button type="button" x-data="shareButton(@js($title), @js(__('site.share.copied')))" x-on:click="share()" class="{{ $button }}">
         <x-icon name="share" :size="17" />{{ __('site.share.button') }}
     </button>
-    @if ($report)
+    @if ($showReport)
         <span x-data="authAction(@js(auth()->check()), 'report')">
             <button type="button" x-on:click="run()" class="{{ $button }} text-secondary">
                 <x-icon name="flag" :size="17" />{{ __('site.report.button') }}
@@ -31,7 +36,7 @@
     @endif
 </div>
 
-@if ($report)
+@if ($showReport)
     @auth
         <x-modal name="report" :title="__('site.report.title')" size="sm">
             <form method="post" action="{{ localized_route('report.store', ['type' => $type, 'id' => $id]) }}" class="flex flex-col gap-4">

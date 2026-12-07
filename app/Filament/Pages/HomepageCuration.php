@@ -81,12 +81,14 @@ class HomepageCuration extends Page
                 Section::make(__('admin.homepage.featured'))->description(__('admin.homepage.featured_help'))->schema([
                     Select::make('featured_hotels')->label(__('admin.resources.hotels.plural'))
                         ->multiple()->maxItems(12)->searchable()
-                        ->options(fn (): array => self::options(
-                            Property::query()->vacation(),
-                        )),
+                        ->options(fn (): array => self::options(Property::query()->vacation()))
+                        ->getSearchResultsUsing(fn (string $search): array => self::options(Property::query()->vacation(), $search))
+                        ->getOptionLabelUsing(fn ($value): ?string => self::optionLabel($value)),
                     Select::make('featured_properties')->label(__('admin.resources.properties.plural'))
                         ->multiple()->maxItems(12)->searchable()
-                        ->options(fn (): array => self::options(Property::query()->realEstate())),
+                        ->options(fn (): array => self::options(Property::query()->realEstate()))
+                        ->getSearchResultsUsing(fn (string $search): array => self::options(Property::query()->realEstate(), $search))
+                        ->getOptionLabelUsing(fn ($value): ?string => self::optionLabel($value)),
                 ]),
                 Section::make(__('admin.homepage.hero'))->schema([
                     ToggleButtons::make('season')->label(__('admin.homepage.season'))->inline()->options([
@@ -131,19 +133,35 @@ class HomepageCuration extends Page
     }
 
     /**
-     * Published listings as select options, newest first.
+     * Published vacation listings and real-estate listings. Search matches any language of the title,
+     * so a hotel past the first page of the list can still be picked.
      *
      * @param  Builder<Property>  $query
      * @return array<int, string>
      */
-    private static function options(Builder $query): array
+    private static function options(Builder $query, ?string $search = null): array
     {
         return $query
             ->where('status', ListingStatus::Published)
+            ->when(filled($search), function (Builder $query) use ($search): void {
+                $like = '%'.$search.'%';
+                $query->where(function (Builder $query) use ($like): void {
+                    $query->where('title->ka', 'ilike', $like)
+                        ->orWhere('title->en', 'ilike', $like)
+                        ->orWhere('title->ru', 'ilike', $like);
+                });
+            })
             ->latest('published_at')
-            ->limit(300)
+            ->limit(50)
             ->get(['id', 'title'])
-            ->mapWithKeys(fn ($record): array => [$record->id => Translatable::of($record, 'title')])
+            ->mapWithKeys(fn (Property $record): array => [$record->id => Translatable::of($record, 'title')])
             ->all();
+    }
+
+    private static function optionLabel(mixed $value): ?string
+    {
+        $property = Property::query()->find($value);
+
+        return $property instanceof Property ? Translatable::of($property, 'title') : null;
     }
 }

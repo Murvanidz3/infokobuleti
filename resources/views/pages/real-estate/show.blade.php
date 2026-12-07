@@ -20,7 +20,7 @@
                 <h1 class="font-serif text-[clamp(26px,2.8vw,38px)] leading-[1.22] font-semibold text-balance text-navy">{{ $property->title }}</h1>
                 <p class="mt-2 flex items-center gap-1.5 text-[14.5px] text-secondary"><x-icon name="pin" :size="16" class="text-navy" />{{ $card['location'] }}</p>
             </div>
-            <x-detail.actions type="property" :id="$property->id" :title="$property->title" :saved="$saved" />
+            <x-detail.actions type="property" :id="$property->id" :title="$property->title" :saved="$saved" :owner-id="$property->user_id" />
         </div>
 
         <x-detail.gallery :images="$gallery" :title="$property->title" />
@@ -62,6 +62,7 @@
                 </div>
                 <x-insights.price :insight="$insight" />
                 <x-detail.owner :owner="$owner" type="property" :id="$property->id" :has-phone="$hasPhone" :title="$property->title" />
+                <x-ad-banner placement="listing_sidebar" />
                 <p class="flex gap-2.5 rounded-tile bg-surface-alt p-4 text-[13px] leading-[1.55] text-secondary"><x-icon name="shield" :size="18" class="shrink-0 text-navy" />{{ __('site.detail.safety') }}</p>
             </aside>
         </div>

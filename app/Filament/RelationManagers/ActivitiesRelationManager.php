@@ -2,6 +2,7 @@
 
 namespace App\Filament\RelationManagers;
 
+use App\Filament\Support\ActivityText;
 use Filament\Actions\ViewAction;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -46,9 +47,10 @@ class ActivitiesRelationManager extends RelationManager
                 TextColumn::make('created_at')->label(__('admin.activity.when'))->dateTime('d.m.Y H:i')->sortable(),
                 TextColumn::make('causer.name')->label(__('admin.activity.who'))->placeholder('—'),
                 TextColumn::make('log_name')->label(__('admin.activity.log'))->badge(),
-                TextColumn::make('event')->label(__('admin.activity.event'))->badge()->color('gray'),
-                TextColumn::make('description')->label(__('admin.activity.description'))->limit(60)->wrap(),
+                TextColumn::make('event')->label(__('admin.activity.event'))->badge()->color('gray')->formatStateUsing(fn (?string $state): string => ActivityText::event($state)),
+                TextColumn::make('description')->label(__('admin.activity.description'))->formatStateUsing(fn ($state, Activity $record): string => ActivityText::description($record))->limit(80)->wrap(),
             ])
+            ->emptyStateHeading(__('admin.activity.empty'))
             ->defaultSort('created_at', 'desc')
             ->recordActions([ViewAction::make()]);
     }

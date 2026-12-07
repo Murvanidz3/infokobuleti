@@ -19,6 +19,11 @@ class ReportController extends Controller
     public function __invoke(Request $request, string $type, int $id): RedirectResponse
     {
         $record = ListingTypes::find($type, $id);
+        $ownerId = $record->getAttribute('user_id');
+
+        if ($request->user() !== null && $ownerId !== null && (int) $ownerId === (int) $request->user()->getKey()) {
+            abort(403);
+        }
 
         $data = $request->validateWithBag('report', [
             'reason' => ['required', Rule::enum(ReportReason::class)],

@@ -22,7 +22,7 @@
                     @endif
                 </p>
             </div>
-            <x-detail.actions type="place" :id="$place->id" :title="$place->title" :saved="$saved" />
+            <x-detail.actions type="place" :id="$place->id" :title="$place->title" :saved="$saved" :owner-id="$place->user_id" />
         </div>
 
         <x-detail.gallery :images="$gallery" :title="$place->title" />
@@ -87,6 +87,7 @@
                         @endif
                     </div>
                 @endif
+                <x-ad-banner placement="listing_sidebar" />
             </aside>
         </div>
 

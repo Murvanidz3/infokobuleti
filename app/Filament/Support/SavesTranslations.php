@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 
 /**
  * For create and edit pages of translatable models: empty languages are dropped instead of being
@@ -17,6 +18,48 @@ trait SavesTranslations
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         return self::cleanTranslations($data, static::getModel());
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $record = $this->getRecord();
+
+        if ($record instanceof Model && method_exists($record, 'getMedia')) {
+            $data['gallery'] = GallerySync::state($record);
+        }
+
+        return $data;
+    }
+
+    protected function afterCreate(): void
+    {
+        $this->syncGallery();
+    }
+
+    protected function afterSave(): void
+    {
+        $this->syncGallery();
+    }
+
+    private function syncGallery(): void
+    {
+        $record = $this->getRecord();
+
+        if (! $record instanceof Model || ! method_exists($record, 'addMediaFromDisk')) {
+            return;
+        }
+
+        $state = $this->form->getRawState();
+
+        if (! array_key_exists('gallery', $state)) {
+            return;
+        }
+
+        GallerySync::apply($record, Arr::wrap($state['gallery']));
     }
 
     /**
