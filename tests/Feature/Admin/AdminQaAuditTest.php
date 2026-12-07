@@ -13,6 +13,7 @@ use App\Filament\Pages\HomepageCuration;
 use App\Filament\Resources\Amenities\AmenityResource;
 use App\Filament\Resources\Amenities\Pages\ManageAmenities;
 use App\Filament\Resources\Categories\Pages\ListCategories;
+use App\Filament\Resources\Classifieds\Pages\EditClassified;
 use App\Filament\Resources\Pages\Pages\ManagePages;
 use App\Filament\Resources\Properties\Pages\EditProperty;
 use App\Filament\Resources\Vacancies\Pages\EditVacancy;
@@ -166,6 +167,74 @@ it('counts listings on a category without an extra query per row', function () {
 
     Livewire::test(ListCategories::class)
         ->assertTableColumnStateSet('listings_count', '1', $category);
+});
+
+it('keeps gallery photos when a listing is saved without changing them', function (string $page, string $model) {
+    Storage::fake('public');
+    config(['media-library.disk_name' => 'public']);
+
+    $listing = $model::factory()->create();
+    $listing->addMedia(UploadedFile::fake()->image('cover.jpg'))->toMediaCollection('gallery');
+    $listing->addMedia(UploadedFile::fake()->image('second.jpg'))->toMediaCollection('gallery');
+    $before = $listing->getMedia('gallery')->map(fn ($media): array => [
+        'id' => $media->getKey(),
+        'order' => $media->order_column,
+    ])->all();
+
+    Livewire::test($page, ['record' => $listing->getRouteKey()])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $after = $listing->fresh()->getMedia('gallery')->map(fn ($media): array => [
+        'id' => $media->getKey(),
+        'order' => $media->order_column,
+    ])->all();
+
+    expect($after)->toBe($before);
+})->with([
+    'property' => [EditProperty::class, Property::class],
+    'classified' => [EditClassified::class, Classified::class],
+]);
+
+it('keeps gallery photos when the upload field arrives empty', function () {
+    Storage::fake('public');
+    config(['media-library.disk_name' => 'public']);
+
+    $property = Property::factory()->create();
+    $property->addMedia(UploadedFile::fake()->image('cover.jpg'))->toMediaCollection('gallery');
+    $property->addMedia(UploadedFile::fake()->image('second.jpg'))->toMediaCollection('gallery');
+    $ids = $property->getMedia('gallery')->modelKeys();
+
+    Storage::fake('public');
+
+    Livewire::test(EditProperty::class, ['record' => $property->getRouteKey()])
+        ->assertFormSet(['gallery' => []])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    expect($property->fresh()->getMedia('gallery')->modelKeys())->toBe($ids);
+});
+
+it('reorders gallery photos without adding or removing them', function () {
+    Storage::fake('public');
+    config(['media-library.disk_name' => 'public']);
+
+    $property = Property::factory()->create();
+    $property->addMedia(UploadedFile::fake()->image('cover.jpg'))->toMediaCollection('gallery');
+    $property->addMedia(UploadedFile::fake()->image('second.jpg'))->toMediaCollection('gallery');
+    $media = $property->getMedia('gallery');
+    $paths = $media->map(fn ($item): string => $item->getPathRelativeToRoot())->all();
+
+    Livewire::test(EditProperty::class, ['record' => $property->getRouteKey()])
+        ->fillForm(['gallery' => array_reverse($paths)])
+        ->call('save')
+        ->assertHasNoFormErrors();
+
+    $fresh = $property->fresh()->getMedia('gallery');
+
+    expect($fresh->modelKeys())->toBe([$media[1]->getKey(), $media[0]->getKey()])
+        ->and($fresh->pluck('order_column')->all())->toBe([1, 2])
+        ->and($fresh)->toHaveCount(2);
 });
 
 it('stores reordered gallery photos on the listing collection', function () {

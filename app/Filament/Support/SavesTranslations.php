@@ -3,7 +3,6 @@
 namespace App\Filament\Support;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Arr;
 
 /**
  * For create and edit pages of translatable models: empty languages are dropped instead of being
@@ -59,7 +58,29 @@ trait SavesTranslations
             return;
         }
 
-        GallerySync::apply($record, Arr::wrap($state['gallery']));
+        $incoming = GallerySync::paths($state['gallery']);
+        $current = GallerySync::state($record);
+
+        if ($incoming === $current) {
+            return;
+        }
+
+        GallerySync::apply($record, $incoming, $this->galleryWasCleared($current));
+    }
+
+    /**
+     * A blank gallery is a removal only when this request changed the field away from the saved photos.
+     * An untouched or unhydrated field also arrives as an empty array and must not wipe the collection.
+     *
+     * @param  list<string>  $current
+     */
+    private function galleryWasCleared(array $current): bool
+    {
+        if ($current === []) {
+            return false;
+        }
+
+        return GallerySync::paths($this->getOldSchemaState('data.gallery')) === $current;
     }
 
     /**

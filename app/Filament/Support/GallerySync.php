@@ -3,6 +3,7 @@
 namespace App\Filament\Support;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -29,11 +30,35 @@ final class GallerySync
     }
 
     /**
+     * @return list<string>
+     */
+    public static function paths(mixed $state): array
+    {
+        $paths = [];
+
+        foreach (Arr::wrap($state) as $path) {
+            if (is_string($path) && $path !== '') {
+                $paths[] = $path;
+            }
+        }
+
+        return $paths;
+    }
+
+    /**
+     * An empty list does not remove photos unless the caller confirms the user cleared the field.
+     *
      * @param  array<array-key, mixed>  $paths
      */
-    public static function apply(Model $record, array $paths): void
+    public static function apply(Model $record, array $paths, bool $allowEmptyClear = false): void
     {
         if (! method_exists($record, 'addMediaFromDisk') || ! method_exists($record, 'getMedia')) {
+            return;
+        }
+
+        $paths = self::paths($paths);
+
+        if ($paths === [] && ! $allowEmptyClear) {
             return;
         }
 
@@ -42,11 +67,7 @@ final class GallerySync
         $kept = [];
         $order = 1;
 
-        foreach (array_values($paths) as $path) {
-            if (! is_string($path) || $path === '') {
-                continue;
-            }
-
+        foreach ($paths as $path) {
             $media = $existing->get($path);
 
             if (! $media instanceof Media) {

@@ -23,9 +23,14 @@ final class PublicCache
      */
     public static function remember(string $key, Closure $callback, ?string $locale = null): mixed
     {
+        return Cache::remember(self::key($key, $locale), self::TTL, $callback);
+    }
+
+    public static function key(string $key, ?string $locale = null): string
+    {
         $locale ??= app()->getLocale();
 
-        return Cache::remember('public:'.self::version().":{$locale}:{$key}", self::TTL, $callback);
+        return 'public:'.self::version().":{$locale}:{$key}";
     }
 
     public static function bump(): void
