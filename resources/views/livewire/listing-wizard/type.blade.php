@@ -101,7 +101,13 @@
             @if ($options['children'] !== [])
                 <div>
                     <h2 class="text-[15px] font-semibold text-navy">{{ __('account.wizard.subcategory') }}</h2>
-                    <x-account.choice-pills class="mt-3" model="form.category_id" :options="collect($options['children'])->map(fn ($category) => $category['name'])->all()" :label="__('account.wizard.subcategory')" />
+                    <x-account.choice-pills class="mt-3" model="form.child_category_id" :options="collect($options['children'])->map(fn ($category) => $category['name'])->all()" :label="__('account.wizard.subcategory')" />
+                </div>
+            @endif
+            @if (($options['grandchildren'] ?? []) !== [])
+                <div>
+                    <h2 class="text-[15px] font-semibold text-navy">{{ __('account.wizard.leaf_category') }}</h2>
+                    <x-account.choice-pills class="mt-3" model="form.category_id" :options="collect($options['grandchildren'])->map(fn ($category) => $category['name'])->all()" :label="__('account.wizard.leaf_category')" />
                 </div>
             @endif
             @error('form.category_id')<p class="text-[13px] font-medium text-coral-pressed">{{ $message }}</p>@enderror
@@ -112,6 +118,11 @@
                 <h2 class="text-[15px] font-semibold text-navy">{{ __('account.wizard.fields.category_id') }}</h2>
                 <x-account.choice-pills class="mt-3" model="form.category_id" :options="collect($options['categories'])->map(fn ($category) => $category['name'])->all()" :label="__('account.wizard.fields.category_id')" />
                 @error('form.category_id')<p class="mt-2 text-[13px] font-medium text-coral-pressed">{{ $message }}</p>@enderror
+            </div>
+            <div>
+                <h2 class="text-[15px] font-semibold text-navy">{{ __('account.wizard.fields.kind') }}</h2>
+                <x-account.choice-pills class="mt-3" model="form.kind" :options="$options['kinds']" :label="__('account.wizard.fields.kind')" />
+                @error('form.kind')<p class="mt-2 text-[13px] font-medium text-coral-pressed">{{ $message }}</p>@enderror
             </div>
             <div>
                 <h2 class="text-[15px] font-semibold text-navy">{{ __('account.wizard.fields.employment_type') }}</h2>

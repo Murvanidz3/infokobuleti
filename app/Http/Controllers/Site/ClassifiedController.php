@@ -21,7 +21,7 @@ class ClassifiedController extends Controller
     public function show(Classified $classified, CardPresenter $cards, DetailPresenter $detail, Favorites $favorites, StructuredData $seo): View
     {
         $preview = $this->visit($classified);
-        $classified->load(['media', 'location', 'businessProfile', 'user', 'category.parent']);
+        $classified->load(['media', 'location', 'businessProfile', 'user', 'category.parent.parent']);
 
         // Attribute values shown with the category schema's labels and units.
         $attributes = [];

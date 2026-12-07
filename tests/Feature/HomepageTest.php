@@ -18,7 +18,7 @@ dataset('locales', [
     'ru' => ['/ru', 'ru'],
 ]);
 
-it('renders eight hero category tiles in seasonal order and no tabbed search', function (string $url, string $locale) {
+it('renders four hero category tiles and no tabbed search', function (string $url, string $locale) {
     app()->setLocale($locale);
 
     $urls = array_column(app(HomepageData::class)->categories(), 'url');
@@ -26,7 +26,7 @@ it('renders eight hero category tiles in seasonal order and no tabbed search', f
     $response = $this->get($url)->assertOk();
     $html = $response->getContent();
 
-    expect(substr_count($html, 'data-category-tile'))->toBe(8)
+    expect(substr_count($html, 'data-category-tile'))->toBe(4)
         ->and(substr_count($html, 'id="categories-title"'))->toBe(1)
         ->and($html)->not->toContain('role="tablist"')
         ->and($html)->not->toContain('id="search-tab-hotels"')

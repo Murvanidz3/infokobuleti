@@ -279,6 +279,7 @@ return [
         'banner' => 'Banner',
         'price_plan' => 'Price plan',
         'category' => 'Category',
+        'needs_category' => 'Needs a category',
         'location' => 'Location',
         'amenity' => 'Amenity',
         'report' => 'Report',

@@ -8,6 +8,7 @@ use App\Enums\Currency;
 use App\Enums\EmploymentType;
 use App\Enums\Experience;
 use App\Enums\SalaryPeriod;
+use App\Enums\VacancyKind;
 use App\Models\Concerns\Favoritable;
 use App\Models\Concerns\HasDailyStats;
 use App\Models\Concerns\HasLocation;
@@ -50,7 +51,9 @@ class Vacancy extends Model implements Listing, SearchableListing
     protected function casts(): array
     {
         return [
+            'kind' => VacancyKind::class,
             'employment_type' => EmploymentType::class,
+            'legacy' => 'array',
             'salary_currency' => Currency::class,
             'salary_period' => SalaryPeriod::class,
             'experience' => Experience::class,

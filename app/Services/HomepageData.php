@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Enums\CategoryModule;
 use App\Enums\PlaceType;
-use App\Enums\PropertyType;
 use App\Enums\SiteFeature;
 use App\Models\Article;
 use App\Models\Category;
@@ -14,10 +13,12 @@ use App\Models\Place;
 use App\Models\Property;
 use App\Models\Vacancy;
 use App\Services\Info\UsefulInfo;
+use App\Support\Categories\CategoryTree;
 use App\Support\Features;
 use App\Support\Listings\CardPresenter;
 use App\Support\Listings\ListingQuery;
 use App\Support\Listings\PublicCache;
+use App\View\Components\Icon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
@@ -45,29 +46,21 @@ class HomepageData
     public function categories(): array
     {
         $counts = PublicCache::remember('home.counts', fn (): array => [
-            'hotels' => ListingQuery::public(Property::query()->vacation())->count(),
-            'apartments' => ListingQuery::public(Property::query()->realEstate())->where('type', PropertyType::Apartment)->count(),
-            'houses' => ListingQuery::public(Property::query()->realEstate())->where('type', PropertyType::House)->count(),
-            'cars' => ListingQuery::public(Classified::query())->whereIn('category_id', $this->categoryTree('cars'))->count(),
-            'services' => ListingQuery::public(Classified::query())->whereIn('category_id', $this->categoryTree('services'))->count(),
+            'real_estate' => ListingQuery::public(Property::query()->realEstate())->count(),
+            'vacation' => ListingQuery::public(Property::query()->vacation())->count(),
             'jobs' => ListingQuery::public(Vacancy::query())->count(),
-            'restaurants' => ListingQuery::public(Place::query())->whereIn('type', [PlaceType::Restaurant, PlaceType::Cafe])->count(),
-            'events' => ListingQuery::public(Event::query())->upcoming()->count(),
+            'market' => ListingQuery::public(Classified::query())->count(),
         ], 'all');
 
         $tiles = [
-            'hotels' => ['listings', 'bed', daily_rent_hotels_url()],
-            'apartments' => ['listings', 'building', localized_route('real-estate.index', ['type' => ['apartment']])],
-            'houses' => ['listings', 'house', localized_route('real-estate.index', ['type' => ['house']])],
-            'cars' => ['listings', 'car', localized_route('classifieds.index', ['category' => 'cars'])],
-            'services' => ['listings', 'wrench', localized_route('classifieds.index', ['category' => 'services'])],
+            'real_estate' => ['listings', 'building', localized_route('real-estate.index')],
+            'vacation' => ['listings', 'bed', daily_rent_hotels_url()],
             'jobs' => ['vacancies', 'briefcase', localized_route('jobs.index')],
-            'restaurants' => ['places', 'fork', localized_route('guide.index', ['type' => 'restaurant'])],
-            'events' => ['events', 'calendar', localized_route('events.index')],
+            'market' => ['listings', 'tag', localized_route('classifieds.index')],
         ];
 
         if (Features::active(SiteFeature::SeasonalHome) && $this->season() === 'winter') {
-            $tiles = array_merge(array_intersect_key($tiles, array_flip(['apartments', 'houses', 'jobs', 'services', 'cars'])), $tiles);
+            $tiles = array_merge(array_intersect_key($tiles, array_flip(['real_estate', 'jobs', 'market'])), $tiles);
         }
 
         return array_map(fn (string $key, array $tile): array => [
@@ -104,10 +97,44 @@ class HomepageData
     /**
      * @return list<array<string, mixed>>
      */
+    /**
+     * Market roots (the packaged tree plus Transport), with published listings in every descendant.
+     *
+     * @return list<array{name: string, count: string, icon: string, url: string}>
+     */
+    public function marketRoots(): array
+    {
+        return PublicCache::remember('home.market-roots', function (): array {
+            return Category::query()
+                ->where('module', CategoryModule::Classifieds)
+                ->whereNull('parent_id')
+                ->where('is_active', true)
+                ->orderBy('sort')
+                ->orderBy('id')
+                ->get()
+                ->map(function (Category $root): array {
+                    $count = ListingQuery::public(Classified::query())
+                        ->whereIn('category_id', CategoryTree::selfAndDescendantIds($root))
+                        ->count();
+
+                    return [
+                        'name' => (string) $root->name,
+                        'count' => trans_choice('ui.counts.listings', $count, ['count' => $this->price->number($count)]),
+                        'icon' => Icon::has($root->icon) ? (string) $root->icon : 'tag',
+                        'url' => localized_route('classifieds.index', ['category' => $root->slug]),
+                    ];
+                })
+                ->all();
+        });
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
     public function classifieds(): array
     {
         return PublicCache::remember('home.classifieds.'.Classified::rotationSeed(), fn (): array => ListingQuery::public(Classified::query())
-            ->with(['media', 'location', 'category.parent'])
+            ->with(['media', 'location', 'category.parent.parent'])
             ->orderByPromotionRotating()
             ->limit(5)
             ->get()
@@ -280,15 +307,5 @@ class HomepageData
     private function withSaved(array $cards): array
     {
         return array_map(fn (array $card): array => [...$card, 'saved' => $this->favorites->isSavedKey((string) $card['favorite'])], $cards);
-    }
-
-    /**
-     * @return list<int>
-     */
-    private function categoryTree(string $slug): array
-    {
-        $root = Category::query()->where('module', CategoryModule::Classifieds)->where('slug', $slug)->first();
-
-        return $root === null ? [] : [$root->id, ...$root->children()->pluck('id')->all()];
     }
 }

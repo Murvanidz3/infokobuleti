@@ -39,6 +39,7 @@ return [
         'deal' => [
             'buy' => 'Купить',
             'rent' => 'Снять',
+            'mortgage' => 'В залог',
         ],
 
         'placeholders' => [
@@ -50,6 +51,7 @@ return [
             'property_types' => [
                 'apartment' => 'Квартира',
                 'house' => 'Дом',
+                'new_build' => 'Новостройка',
                 'land' => 'Участок',
                 'commercial' => 'Коммерческое помещение',
             ],
@@ -102,6 +104,7 @@ return [
             'all' => 'Все',
             'sale' => 'Продажа',
             'rent' => 'Аренда',
+            'mortgage' => 'В залог',
         ],
     ],
 

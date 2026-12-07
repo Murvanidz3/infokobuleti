@@ -79,6 +79,11 @@ return [
         'remote' => 'დისტანციური',
     ],
 
+    'vacancy_kind' => [
+        'offer' => 'ვაკანსია',
+        'seeking' => 'სამუშაოს ვეძებ',
+    ],
+
     'experience' => [
         'none' => 'გამოცდილების გარეშე',
         'under_1' => '1 წლამდე',
@@ -198,12 +203,14 @@ return [
     'property_deal' => [
         'sale' => 'იყიდება',
         'rent' => 'ქირავდება',
+        'mortgage' => 'გირავდება',
         'daily_rent' => 'ქირავდება დღიურად',
     ],
 
     'property_type' => [
         'apartment' => 'ბინა',
         'house' => 'სახლი/აგარაკი',
+        'new_build' => 'მშენებარე ბინა',
         'land' => 'მიწის ნაკვეთი',
         'commercial' => 'კომერციული ფართი',
         'hotel' => 'სასტუმრო',

@@ -9,6 +9,7 @@ use App\Enums\EmploymentType;
 use App\Enums\Experience;
 use App\Enums\SalaryPeriod;
 use App\Enums\VacancyBenefit;
+use App\Enums\VacancyKind;
 use App\Models\Category;
 use App\Models\User;
 use App\Models\Vacancy;
@@ -43,6 +44,7 @@ class VacancyFactory extends Factory
             ],
             'address' => Kobuleti::address(),
             ...Kobuleti::coordinates(),
+            'kind' => VacancyKind::Offer,
             'employment_type' => $type,
             'salary_min' => $min,
             'salary_max' => fake()->boolean(60) ? $min + fake()->numberBetween(2, 8) * 100 : null,

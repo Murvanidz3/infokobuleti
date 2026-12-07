@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Classified;
 use App\Services\PriceFormatter;
 use App\Support\AttributeSchema;
+use App\Support\Categories\CategoryTree;
 use App\Support\Listings\CardPresenter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -107,7 +108,7 @@ class ClassifiedIndex extends ListingIndex
             $this->selected = $this->category === '' ? null : Category::query()
                 ->forModule(CategoryModule::Classifieds)
                 ->where('slug', $this->category)
-                ->with(['parent', 'children' => fn ($query) => $query->where('is_active', true)->orderBy('sort')])
+                ->with(['parent.parent', 'children' => fn ($query) => $query->where('is_active', true)->orderBy('sort')])
                 ->first();
         }
 
@@ -138,7 +139,7 @@ class ClassifiedIndex extends ListingIndex
         $category = $this->selectedCategory();
 
         if ($this->category !== '') {
-            $query->whereIn('category_id', $category === null ? [0] : [$category->id, ...$category->children->modelKeys()]);
+            $query->whereIn('category_id', $category === null ? [0] : CategoryTree::selfAndDescendantIds($category));
         }
 
         foreach ($this->attributeFields() as $field) {
@@ -198,14 +199,24 @@ class ClassifiedIndex extends ListingIndex
     protected function filterOptions(): array
     {
         $selected = $this->selectedCategory();
-        $root = $selected === null ? null : ($selected->parent ?? $selected);
+        $root = $selected;
+        while ($root?->parent) {
+            $root = $root->parent;
+        }
+
+        $branch = $selected;
+        while ($branch?->parent?->parent_id) {
+            $branch = $branch->parent;
+        }
 
         return [
-            'roots' => Category::query()->forModule(CategoryModule::Classifieds)->whereNull('parent_id')->where('is_active', true)->orderBy('sort')->get()
-                ->mapWithKeys(fn (Category $category): array => [$category->slug => (string) $category->name])->all(),
+            'roots' => $this->categoryNames(Category::query()->forModule(CategoryModule::Classifieds)->whereNull('parent_id')->where('is_active', true)->orderBy('sort')),
             'rootSlug' => $root === null ? '' : $root->slug,
-            'children' => $root === null ? [] : Category::query()->where('parent_id', $root->id)->where('is_active', true)->orderBy('sort')->get()
-                ->mapWithKeys(fn (Category $category): array => [$category->slug => (string) $category->name])->all(),
+            'children' => $root === null ? [] : $this->categoryNames(Category::query()->where('parent_id', $root->id)->where('is_active', true)->orderBy('sort')),
+            'childSlug' => $branch && $root && $branch->id !== $root->id ? $branch->slug : '',
+            'grandchildren' => $branch && $root && $branch->id !== $root->id
+                ? $this->categoryNames(Category::query()->where('parent_id', $branch->id)->where('is_active', true)->orderBy('sort'))
+                : [],
             'fields' => array_map(fn (array $field): array => [
                 ...$field,
                 'name' => $field['label'][app()->getLocale()] ?? $field['label']['ka'] ?? $field['key'],
@@ -297,5 +308,14 @@ class ClassifiedIndex extends ListingIndex
     {
         $this->resolved = false;
         parent::resetFilters();
+    }
+
+    /**
+     * @param  Builder<Category>  $query
+     * @return array<string, string>
+     */
+    private function categoryNames(Builder $query): array
+    {
+        return $query->get()->mapWithKeys(fn (Category $category): array => [$category->slug => (string) $category->name])->all();
     }
 }

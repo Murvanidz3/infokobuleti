@@ -45,7 +45,7 @@ class CardPresenter
         $amount = (float) $property->price;
         $suffix = match ($property->deal) {
             PropertyDeal::Rent => ' '.__('listing.per_month'),
-            PropertyDeal::DailyRent => ' '.__('listing.per_day'),
+            PropertyDeal::DailyRent => ' '.__('listing.per_night'),
             default => '',
         };
         $converted = null;
@@ -56,10 +56,10 @@ class CardPresenter
 
         return [
             'favorite' => $this->favoriteKey($property),
-            'deal' => $property->deal === PropertyDeal::Sale ? 'sale' : 'rent',
+            'deal' => $property->deal->value,
             'badge' => $property->isVacation()
                 ? $property->categoryLabel()
-                : (string) $property->deal->getLabel(),
+                : $property->categoryLabel().' · '.$property->deal->getLabel(),
             'price' => $this->price->format($amount, $currency).$suffix,
             'converted' => $converted,
             'title' => (string) $property->title,
@@ -83,6 +83,18 @@ class CardPresenter
     public function propertyFeatures(Property $property): array
     {
         $features = [];
+
+        if ($property->isVacation()) {
+            if ($property->guests) {
+                $features[] = ['icon' => 'users', 'text' => trans_choice('site.filters.guests_count', (int) $property->guests, ['count' => $property->guests])];
+            }
+
+            $sea = $this->sea($property->distance_to_sea_m);
+
+            if ($sea !== null) {
+                $features[] = ['icon' => 'waves', 'text' => $sea];
+            }
+        }
 
         if ($property->area_m2 !== null) {
             $features[] = ['icon' => 'area', 'text' => __('listing.area', ['value' => $this->price->number((float) $property->area_m2)])];
@@ -112,7 +124,11 @@ class CardPresenter
         return [
             'favorite' => $this->favoriteKey($classified),
             'title' => (string) $classified->title,
-            'meta' => collect([$category?->name, $this->locationText($classified)])->filter()->implode(' · '),
+            'meta' => collect([
+                $category?->name,
+                $classified->condition?->getLabel(),
+                $classified->negotiable ? __('site.classifieds.negotiable') : null,
+            ])->filter()->implode(' · '),
             'price' => $this->classifiedPrice($classified),
             'time' => $this->dates->relative($published),
             'icon' => collect([$category?->icon, $category?->parent?->icon])->first(fn (?string $icon): bool => Icon::has($icon)) ?? 'tag',
@@ -130,20 +146,21 @@ class CardPresenter
     public function classifiedPrice(Classified $classified): string
     {
         if ($classified->price === null) {
-            return __('site.price.on_request');
+            return $classified->negotiable ? __('site.classifieds.negotiable') : __('site.price.on_request');
         }
 
         return $this->price->format((float) $classified->price, $this->currency($classified->currency));
     }
 
     /**
-     * @return array{favorite: string, title: string, employer: string, salary: string, period: string, type: string, seasonal: bool, posted: string, url: string, lat: ?float, lng: ?float, pin: ?string, promotion: ?string, logo: ?string}
+     * @return array{favorite: string, title: string, employer: string, salary: string, period: string, kind: string, type: string, seasonal: bool, posted: string, url: string, lat: ?float, lng: ?float, pin: ?string, promotion: ?string, logo: ?string}
      */
     public function job(Vacancy $vacancy): array
     {
         return [
             'favorite' => $this->favoriteKey($vacancy),
             'title' => (string) $vacancy->title,
+            'kind' => $vacancy->kind->getLabel(),
             'employer' => $vacancy->businessProfile->name ?? $this->locationText($vacancy),
             'salary' => $this->salary($vacancy),
             'period' => $vacancy->salary_min !== null || $vacancy->salary_max !== null ? __('site.salary_period.'.$vacancy->salary_period->value) : '',

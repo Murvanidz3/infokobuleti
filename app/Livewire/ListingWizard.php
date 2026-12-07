@@ -21,6 +21,7 @@ use App\Enums\PropertyDeal;
 use App\Enums\PropertyType;
 use App\Enums\SalaryPeriod;
 use App\Enums\VacancyBenefit;
+use App\Enums\VacancyKind;
 use App\Enums\VacationType;
 use App\Exceptions\ListingLimitReached;
 use App\Listings\Registry;
@@ -188,6 +189,12 @@ class ListingWizard extends Component
 
         // Category changes reset what depends on them.
         if ($property === 'form.parent_category_id') {
+            $this->form['child_category_id'] = '';
+            $this->form['category_id'] = '';
+            $this->form['attribute_values'] = [];
+        }
+
+        if ($property === 'form.child_category_id') {
             $children = Category::query()->where('parent_id', (int) $value)->where('is_active', true)->exists();
             $this->form['category_id'] = $children ? '' : (string) $value;
             $this->form['attribute_values'] = [];
@@ -197,7 +204,7 @@ class ListingWizard extends Component
             $this->form['attribute_values'] = [];
         }
 
-        if (in_array($property, ['form.category_id', 'form.parent_category_id'], true) && filled($this->form['category_id'] ?? null)) {
+        if (in_array($property, ['form.category_id', 'form.child_category_id', 'form.parent_category_id'], true) && filled($this->form['category_id'] ?? null)) {
             $this->resetErrorBag('form.category_id');
         }
 
@@ -536,10 +543,15 @@ class ListingWizard extends Component
 
         return $common + match ($this->type) {
             'property' => [
-                'deals' => collect(PropertyDeal::options())->only([PropertyDeal::Sale->value, PropertyDeal::Rent->value])->all(),
+                'deals' => collect(PropertyDeal::options())->only([
+                    PropertyDeal::Sale->value,
+                    PropertyDeal::Rent->value,
+                    PropertyDeal::Mortgage->value,
+                ])->all(),
                 'propertyTypes' => collect(PropertyType::options())->only([
                     PropertyType::Apartment->value,
                     PropertyType::House->value,
+                    PropertyType::NewBuild->value,
                     PropertyType::Land->value,
                     PropertyType::Commercial->value,
                 ])->all(),
@@ -560,10 +572,12 @@ class ListingWizard extends Component
             'classified' => [
                 'parents' => $this->categories(CategoryModule::Classifieds, null),
                 'children' => filled($this->form['parent_category_id'] ?? null) ? $this->categories(CategoryModule::Classifieds, (int) $this->form['parent_category_id']) : [],
+                'grandchildren' => filled($this->form['child_category_id'] ?? null) ? $this->categories(CategoryModule::Classifieds, (int) $this->form['child_category_id']) : [],
                 'conditions' => ItemCondition::options(),
             ],
             'vacancy' => [
                 'categories' => $this->categories(CategoryModule::Vacancies, null),
+                'kinds' => VacancyKind::options(),
                 'employmentTypes' => EmploymentType::options(),
                 'experience' => Experience::options(),
                 'languages' => collect(ListingForm::LANGUAGES)->mapWithKeys(fn (string $code): array => [$code => __('site.languages.'.$code)])->all(),

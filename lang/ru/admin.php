@@ -279,6 +279,7 @@ return [
         'banner' => 'Баннер',
         'price_plan' => 'Тариф',
         'category' => 'Категория',
+        'needs_category' => 'Нужна категория',
         'location' => 'Локация',
         'amenity' => 'Удобство',
         'report' => 'Жалоба',

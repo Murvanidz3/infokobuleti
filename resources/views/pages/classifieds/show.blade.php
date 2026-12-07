@@ -6,11 +6,14 @@
     <div class="container-page pt-5 pb-[clamp(56px,6vw,96px)]">
         @php
             $crumbs = [['label' => __('nav.home'), 'url' => localized_route('home')], ['label' => __('nav.classifieds'), 'url' => localized_route('classifieds.index')]];
-            if ($classified->category?->parent) {
-                $crumbs[] = ['label' => $classified->category->parent->name, 'url' => localized_route('classifieds.index', ['category' => $classified->category->parent->slug])];
+            $chain = [];
+            $node = $classified->category;
+            while ($node) {
+                array_unshift($chain, $node);
+                $node = $node->parent;
             }
-            if ($classified->category) {
-                $crumbs[] = ['label' => $classified->category->name, 'url' => localized_route('classifieds.index', ['category' => $classified->category->slug])];
+            foreach ($chain as $node) {
+                $crumbs[] = ['label' => $node->name, 'url' => localized_route('classifieds.index', ['category' => $node->slug])];
             }
             $crumbs[] = ['label' => $classified->title];
         @endphp

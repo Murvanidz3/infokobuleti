@@ -6,6 +6,7 @@ use App\Enums\CategoryModule;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\LogsStaffActivity;
 use App\Support\AttributeSchema;
+use App\Support\Categories\CategoryTree;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,7 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['parent_id', 'module', 'name', 'slug', 'icon', 'sort', 'attribute_schema', 'is_active'])]
+#[Fillable(['parent_id', 'module', 'name', 'slug', 'icon', 'sort', 'level', 'source_id', 'attribute_schema', 'is_active'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
@@ -30,7 +31,27 @@ class Category extends Model
             'module' => CategoryModule::class,
             'attribute_schema' => 'array',
             'is_active' => 'boolean',
+            'level' => 'integer',
+            'source_id' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::saving(function (Category $category): void {
+            if ($category->module !== CategoryModule::Classifieds) {
+                return;
+            }
+
+            $parentLevel = $category->parent_id
+                ? (int) (Category::query()->whereKey($category->parent_id)->value('level') ?: 1)
+                : 0;
+
+            $category->level = $parentLevel + 1;
+        });
+
+        static::saved(fn () => CategoryTree::flush());
+        static::deleted(fn () => CategoryTree::flush());
     }
 
     /**

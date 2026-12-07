@@ -39,6 +39,7 @@ return [
         'deal' => [
             'buy' => 'Buy',
             'rent' => 'Rent',
+            'mortgage' => 'For Mortgage (girao)',
         ],
 
         'placeholders' => [
@@ -50,6 +51,7 @@ return [
             'property_types' => [
                 'apartment' => 'Apartment',
                 'house' => 'House',
+                'new_build' => 'New build',
                 'land' => 'Land plot',
                 'commercial' => 'Commercial space',
             ],
@@ -102,6 +104,7 @@ return [
             'all' => 'All',
             'sale' => 'For sale',
             'rent' => 'For rent',
+            'mortgage' => 'For mortgage',
         ],
     ],
 

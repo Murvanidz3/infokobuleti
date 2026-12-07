@@ -64,14 +64,17 @@ class CategoryResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Translatable::tabs(['name' => fn (string $name) => TextInput::make($name)->maxLength(80)], required: ['name']),
+            Translatable::tabs(['name' => fn (string $name) => TextInput::make($name)->maxLength(160)], required: ['name']),
             Section::make(__('admin.sections.details'))
                 ->schema([
                     Select::make('module')->options(CategoryModule::class)->required()->live(),
                     Select::make('parent_id')
-                        ->relationship('parent', 'slug', fn (Builder $query, callable $get) => $query->whereNull('parent_id')->where('module', $get('module')))
+                        ->relationship('parent', 'slug', function (Builder $query, callable $get): void {
+                            $query->where('module', $get('module'));
+                            self::allowParent($query);
+                        })
                         ->getOptionLabelFromRecordUsing(fn (Category $category): string => Translatable::of($category, 'name')),
-                    TextInput::make('slug')->helperText(__('admin.categories.slug_help'))->maxLength(80),
+                    TextInput::make('slug')->helperText(__('admin.categories.slug_help'))->maxLength(120),
                     TextInput::make('icon')->maxLength(32),
                     Toggle::make('is_active')->default(true)->inline(false),
                 ])
@@ -122,7 +125,11 @@ class CategoryResource extends Resource
             ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('parent')->withCount('children'))
             ->columns([
                 TextColumn::make('name')
-                    ->getStateUsing(fn (Category $record): string => ($record->parent_id ? '— ' : '').Translatable::of($record, 'name'))
+                    ->getStateUsing(function (Category $record): string {
+                        $level = (int) ($record->level ?: ($record->parent_id ? 2 : 1));
+
+                        return str_repeat('— ', max(0, $level - 1)).Translatable::of($record, 'name');
+                    })
                     ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereRaw("name->>'ka' ilike ?", ["%{$search}%"])->orWhereRaw("name->>'en' ilike ?", ["%{$search}%"]))
                     ->weight(fn (Category $record): ?string => $record->parent_id ? null : 'semibold'),
                 TextColumn::make('module')->badge()->color('gray'),
@@ -134,12 +141,26 @@ class CategoryResource extends Resource
             ->filters([
                 SelectFilter::make('module')->options(CategoryModule::class),
                 SelectFilter::make('parent_id')->label(__('admin.fields.parent'))
-                    ->relationship('parent', 'slug', fn (Builder $query) => $query->whereNull('parent_id'))
+                    ->relationship('parent', 'slug', fn (Builder $query) => self::allowParent($query))
                     ->getOptionLabelFromRecordUsing(fn (Category $category): string => Translatable::of($category, 'name')),
             ])
             ->reorderable('sort')
             ->defaultSort('sort')
             ->recordActions([EditAction::make(), DeleteAction::make()]);
+    }
+
+    /**
+     * A parent can be a root or a second-level node, so the tree stays three levels deep.
+     *
+     * @param  Builder<Category>  $query
+     * @return Builder<Category>
+     */
+    private static function allowParent(Builder $query): Builder
+    {
+        return $query->where(function (Builder $query): void {
+            $query->whereNull('parent_id')
+                ->orWhereIn('parent_id', Category::query()->whereNull('parent_id')->select('id'));
+        });
     }
 
     public static function getPages(): array

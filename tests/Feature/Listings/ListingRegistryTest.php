@@ -118,8 +118,8 @@ function apartmentWizardRules(): array
 
     return [
         'type' => [
-            'form.deal' => ['required', $in.':in:"sale","rent"'],
-            'form.property_type' => ['required', $in.':in:"apartment","house","land","commercial"'],
+            'form.deal' => ['required', $in.':in:"sale","rent","mortgage"'],
+            'form.property_type' => ['required', $in.':in:"apartment","house","new_build","land","commercial"'],
         ],
         'details' => [
             'form.title.ka' => ['required', 'string', 'min:5', 'max:120'],
@@ -213,6 +213,7 @@ function vacancyWizardRules(): array
     return [
         'type' => [
             'form.category_id' => ['required', 'integer', 'closure(module=vacancies)'],
+            'form.kind' => ['required', $enum.':in:"offer","seeking"'],
             'form.employment_type' => ['required', $enum.':in:"full_time","part_time","seasonal","remote"'],
         ],
         'details' => [
@@ -619,7 +620,7 @@ function classifiedFields(bool $condition = true): array
 function vacancyFields(): array
 {
     return [
-        'type' => ['category_id', 'employment_type'],
+        'type' => ['category_id', 'kind', 'employment_type'],
         'details' => ['title', 'description', 'experience', 'languages', 'benefits', 'deadline'],
         'location' => ['location_id', 'address', 'lat', 'lng'],
         'photos' => ['photos'],

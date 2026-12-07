@@ -11,6 +11,7 @@ enum PropertyType: string implements FilamentLabel
 
     case Apartment = 'apartment';
     case House = 'house';
+    case NewBuild = 'new_build';
     case Land = 'land';
     case Commercial = 'commercial';
     case Hotel = 'hotel';

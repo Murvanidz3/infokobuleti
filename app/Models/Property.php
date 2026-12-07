@@ -70,6 +70,7 @@ class Property extends Model implements Listing, SearchableListing
             'guests' => 'integer',
             'stars' => 'integer',
             'rooms_count' => 'integer',
+            'legacy' => 'array',
         ];
     }
 

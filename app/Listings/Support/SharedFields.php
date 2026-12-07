@@ -18,6 +18,7 @@ use App\Enums\PropertyDeal;
 use App\Enums\PropertyType;
 use App\Enums\SalaryPeriod;
 use App\Enums\VacancyBenefit;
+use App\Enums\VacancyKind;
 use App\Enums\VacationType;
 use App\Listings\Field;
 use App\Listings\FieldOptions;
@@ -77,7 +78,7 @@ final class SharedFields
                 type: FieldType::Select,
                 required: true,
                 rules: fn (array $form): array => [
-                    'deal' => ['required', Rule::in([PropertyDeal::Sale->value, PropertyDeal::Rent->value])],
+                    'deal' => ['required', Rule::in([PropertyDeal::Sale->value, PropertyDeal::Rent->value, PropertyDeal::Mortgage->value])],
                 ],
                 options: FieldOptions::Deals,
             ),
@@ -89,6 +90,7 @@ final class SharedFields
                     'property_type' => ['required', Rule::in([
                         PropertyType::Apartment->value,
                         PropertyType::House->value,
+                        PropertyType::NewBuild->value,
                         PropertyType::Land->value,
                         PropertyType::Commercial->value,
                     ])],
@@ -443,6 +445,15 @@ final class SharedFields
                     'category_id' => ['required', 'integer', Constraints::leafCategory(CategoryModule::Vacancies)],
                 ],
                 options: FieldOptions::VacancyCategories,
+            ),
+            new Field(
+                name: 'kind',
+                type: FieldType::Select,
+                required: true,
+                rules: fn (array $form): array => [
+                    'kind' => ['required', Rule::enum(VacancyKind::class)],
+                ],
+                options: FieldOptions::VacancyKinds,
             ),
             new Field(
                 name: 'employment_type',

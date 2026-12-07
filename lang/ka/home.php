@@ -38,6 +38,7 @@ return [
         'deal' => [
             'buy' => 'ყიდვა',
             'rent' => 'ქირა',
+            'mortgage' => 'გირაო',
         ],
 
         'placeholders' => [
@@ -49,6 +50,7 @@ return [
             'property_types' => [
                 'apartment' => 'ბინა',
                 'house' => 'სახლი',
+                'new_build' => 'მშენებარე ბინა',
                 'land' => 'ნაკვეთი',
                 'commercial' => 'კომერციული ფართი',
             ],
@@ -101,6 +103,7 @@ return [
             'all' => 'ყველა',
             'sale' => 'იყიდება',
             'rent' => 'ქირავდება',
+            'mortgage' => 'გირავდება',
         ],
     ],
 

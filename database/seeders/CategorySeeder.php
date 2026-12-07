@@ -10,8 +10,14 @@ class CategorySeeder extends Seeder
     public function run(): void
     {
         foreach (require __DIR__.'/data/categories.php' as $module => $nodes) {
+            if ($module === 'classifieds') {
+                continue;
+            }
+
             $this->seed($module, $nodes);
         }
+
+        $this->call(MarketCategorySeeder::class);
     }
 
     /**

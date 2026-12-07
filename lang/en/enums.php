@@ -77,6 +77,11 @@ return [
         'remote' => 'Remote',
     ],
 
+    'vacancy_kind' => [
+        'offer' => 'Job offer',
+        'seeking' => 'Looking for work',
+    ],
+
     'experience' => [
         'none' => 'No experience',
         'under_1' => 'Under 1 year',
@@ -196,12 +201,14 @@ return [
     'property_deal' => [
         'sale' => 'For sale',
         'rent' => 'For rent',
+        'mortgage' => 'For Mortgage (girao)',
         'daily_rent' => 'Daily rent',
     ],
 
     'property_type' => [
         'apartment' => 'Apartment',
         'house' => 'House / country house',
+        'new_build' => 'New build',
         'land' => 'Land',
         'commercial' => 'Commercial space',
         'hotel' => 'Hotel',

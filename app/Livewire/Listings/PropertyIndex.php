@@ -139,13 +139,14 @@ class PropertyIndex extends ListingIndex
         } else {
             $query->realEstate();
 
-            if (in_array($this->deal, [PropertyDeal::Sale->value, PropertyDeal::Rent->value], true)) {
+            if (in_array($this->deal, [PropertyDeal::Sale->value, PropertyDeal::Rent->value, PropertyDeal::Mortgage->value], true)) {
                 $query->where('deal', $this->deal);
             }
 
             $types = array_values(array_intersect($this->strings($this->type), [
                 PropertyType::Apartment->value,
                 PropertyType::House->value,
+                PropertyType::NewBuild->value,
                 PropertyType::Land->value,
                 PropertyType::Commercial->value,
             ]));
@@ -224,12 +225,17 @@ class PropertyIndex extends ListingIndex
 
         return [
             'vacation' => $vacation,
-            'dealOptions' => collect(PropertyDeal::options())->only([PropertyDeal::Sale->value, PropertyDeal::Rent->value])->all(),
+            'dealOptions' => collect(PropertyDeal::options())->only([
+                PropertyDeal::Sale->value,
+                PropertyDeal::Rent->value,
+                PropertyDeal::Mortgage->value,
+            ])->all(),
             'typeOptions' => $vacation
                 ? VacationType::options()
                 : collect(PropertyType::options())->only([
                     PropertyType::Apartment->value,
                     PropertyType::House->value,
+                    PropertyType::NewBuild->value,
                     PropertyType::Land->value,
                     PropertyType::Commercial->value,
                 ])->all(),

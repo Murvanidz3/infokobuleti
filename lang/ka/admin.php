@@ -279,6 +279,7 @@ return [
         'banner' => 'ბანერი',
         'price_plan' => 'ტარიფი',
         'category' => 'კატეგორია',
+        'needs_category' => 'კატეგორია სჭირდება',
         'location' => 'ლოკაცია',
         'amenity' => 'კეთილმოწყობა',
         'report' => 'საჩივარი',

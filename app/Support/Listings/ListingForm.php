@@ -9,6 +9,7 @@ use App\Enums\ListedBy;
 use App\Enums\PropertyDeal;
 use App\Enums\PropertyType;
 use App\Enums\SalaryPeriod;
+use App\Enums\VacancyKind;
 use App\Enums\VacationType;
 use App\Listings\Registry;
 use App\Models\Category;
@@ -78,11 +79,11 @@ final class ListingForm
                 'price' => '', 'currency' => Currency::USD->value,
             ],
             'classified' => [
-                'parent_category_id' => '', 'category_id' => '', 'condition' => '', 'attribute_values' => [],
+                'parent_category_id' => '', 'child_category_id' => '', 'category_id' => '', 'condition' => '', 'attribute_values' => [],
                 'price' => '', 'currency' => Currency::GEL->value, 'negotiable' => false,
             ],
             'vacancy' => [
-                'category_id' => '', 'employment_type' => '', 'experience' => '', 'languages' => ['ka'], 'benefits' => [],
+                'category_id' => '', 'kind' => VacancyKind::Offer->value, 'employment_type' => '', 'experience' => '', 'languages' => ['ka'], 'benefits' => [],
                 'deadline' => '', 'salary_min' => '', 'salary_max' => '', 'salary_currency' => Currency::GEL->value,
                 'salary_period' => SalaryPeriod::Month->value, 'apply_method' => ApplyMethod::Site->value,
                 'apply_phone' => $phone, 'apply_email' => (string) $user->email,
@@ -115,14 +116,9 @@ final class ListingForm
 
         return $form + match (true) {
             $listing instanceof Property => self::propertyForm($listing),
-            $listing instanceof Classified => [
-                'parent_category_id' => self::string(Category::query()->whereKey($listing->category_id)->value('parent_id')),
-                'category_id' => $value('category_id'), 'condition' => $value('condition'),
-                'attribute_values' => array_map(fn (mixed $item): mixed => is_array($item) ? $item : self::string($item), $listing->attribute_values ?? []),
-                'price' => self::number($listing->getAttribute('price')), 'currency' => $value('currency'), 'negotiable' => (bool) $listing->negotiable,
-            ],
+            $listing instanceof Classified => self::classifiedForm($listing),
             $listing instanceof Vacancy => [
-                'category_id' => $value('category_id'), 'employment_type' => $value('employment_type'), 'experience' => $value('experience'),
+                'category_id' => $value('category_id'), 'kind' => $value('kind') ?: VacancyKind::Offer->value, 'employment_type' => $value('employment_type'), 'experience' => $value('experience'),
                 'languages' => array_values($listing->languages ?? []), 'benefits' => array_values($listing->benefits ?? []),
                 'deadline' => $listing->deadline?->toDateString() ?? '', 'salary_min' => $value('salary_min'), 'salary_max' => $value('salary_max'),
                 'salary_currency' => $value('salary_currency'), 'salary_period' => $value('salary_period'), 'apply_method' => $value('apply_method'),
@@ -273,6 +269,7 @@ final class ListingForm
             ],
             'vacancy' => [
                 'category_id' => self::int($form['category_id']),
+                'kind' => $form['kind'] ?: VacancyKind::Offer->value,
                 'employment_type' => $form['employment_type'],
                 'experience' => self::nullable($form['experience'] ?? null),
                 'languages' => array_values(array_unique($form['languages'] ?? [])),
@@ -322,6 +319,35 @@ final class ListingForm
         }
 
         return array_filter($values, fn (mixed $value): bool => $value !== null);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    /**
+     * @return array<string, mixed>
+     */
+    private static function classifiedForm(Classified $listing): array
+    {
+        $chain = [];
+        $category = Category::query()->with('parent.parent')->find($listing->category_id);
+        $cursor = $category;
+
+        while ($cursor !== null) {
+            array_unshift($chain, $cursor);
+            $cursor = $cursor->parent;
+        }
+
+        return [
+            'parent_category_id' => self::string($chain[0]->id ?? ''),
+            'child_category_id' => self::string($chain[1]->id ?? $chain[0]->id ?? ''),
+            'category_id' => self::string($category?->id),
+            'condition' => self::string($listing->condition?->value),
+            'attribute_values' => array_map(fn (mixed $item): mixed => is_array($item) ? $item : self::string($item), $listing->attribute_values ?? []),
+            'price' => self::number($listing->getAttribute('price')),
+            'currency' => self::string($listing->currency),
+            'negotiable' => (bool) $listing->negotiable,
+        ];
     }
 
     /**

@@ -15,6 +15,7 @@ class HomeController extends Controller
             'hotels' => $data->hotels(),
             'properties' => $data->properties(),
             'classifieds' => $data->classifieds(),
+            'marketRoots' => $data->marketRoots(),
             'jobs' => $data->jobs(),
             'guide' => $data->guide(),
             'info' => $data->usefulInfo(),

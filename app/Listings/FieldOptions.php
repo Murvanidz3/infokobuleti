@@ -25,6 +25,7 @@ enum FieldOptions: string
     case ItemConditions = 'itemConditions';
     case CategorySchema = 'categorySchema';
     case VacancyCategories = 'vacancyCategories';
+    case VacancyKinds = 'kinds';
     case EmploymentTypes = 'employmentTypes';
     case Experience = 'experience';
     case Languages = 'languages';

@@ -36,7 +36,7 @@
 
         @if ($categories !== [])
             <h2 id="categories-title" class="sr-only">{{ __('home.categories.title') }}</h2>
-            <ul data-hero-categories aria-labelledby="categories-title" class="mt-4 grid grid-cols-2 gap-2.5 md:mt-[clamp(28px,3.5vw,44px)] xs:grid-cols-4 xs:gap-3.5 xl:grid-cols-8">
+            <ul data-hero-categories aria-labelledby="categories-title" class="mt-4 grid grid-cols-2 gap-2.5 md:mt-[clamp(28px,3.5vw,44px)] xs:grid-cols-4 xs:gap-3.5">
                 @foreach ($categories as $index => $category)
                     <li class="tile-rise min-w-0" style="animation-delay: {{ $index * 60 }}ms">
                         <x-category-tile variant="glass" :name="$category['name']" :count="$category['count']" :icon="$category['icon']" :url="$category['url']" />

@@ -18,6 +18,7 @@ use App\Models\Concerns\Reportable;
 use App\Search\SearchableListing;
 use Database\Factories\ClassifiedFactory;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -46,7 +47,25 @@ class Classified extends Model implements Listing, SearchableListing
             'condition' => ItemCondition::class,
             'negotiable' => 'boolean',
             'attribute_values' => 'array',
+            'legacy' => 'array',
         ];
+    }
+
+    /**
+     * Rows that still point at a missing, inactive, retired, or non-leaf category.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeNeedsCategory(Builder $query): void
+    {
+        $query->where(function (Builder $query): void {
+            $query->whereNull('category_id')
+                ->orWhereHas('category', function (Builder $category): void {
+                    $category->where('is_active', false)
+                        ->orWhere('slug', 'like', 'legacy-%')
+                        ->orWhereHas('children', fn (Builder $children) => $children->where('is_active', true));
+                });
+        });
     }
 
     /**

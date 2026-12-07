@@ -75,11 +75,11 @@ class PropertyFactory extends Factory
     private function shape(PropertyType $type, PropertyDeal $deal): array
     {
         $rooms = fake()->numberBetween(1, 4);
-        $isApartment = $type === PropertyType::Apartment;
+        $isApartment = in_array($type, [PropertyType::Apartment, PropertyType::NewBuild], true);
         $floor = fake()->numberBetween(1, 14);
 
         $area = match ($type) {
-            PropertyType::Apartment => $rooms * fake()->numberBetween(20, 30) + 10,
+            PropertyType::Apartment, PropertyType::NewBuild => $rooms * fake()->numberBetween(20, 30) + 10,
             PropertyType::House => fake()->numberBetween(90, 260),
             PropertyType::Land => null,
             PropertyType::Commercial => fake()->numberBetween(40, 300),
@@ -88,7 +88,7 @@ class PropertyFactory extends Factory
         };
 
         [$price, $currency] = match ($deal) {
-            PropertyDeal::Sale => [match ($type) {
+            PropertyDeal::Sale, PropertyDeal::Mortgage => [match ($type) {
                 PropertyType::Land => fake()->numberBetween(15, 200) * 1000,
                 PropertyType::HotelBusiness => fake()->numberBetween(25, 120) * 10000,
                 PropertyType::Hotel => fake()->numberBetween(15, 80) * 10000,
@@ -105,7 +105,7 @@ class PropertyFactory extends Factory
             'currency' => $currency,
             'area_m2' => $area,
             'land_area_m2' => in_array($type, [PropertyType::House, PropertyType::Land], true) ? fake()->numberBetween(3, 30) * 100 : null,
-            'rooms' => in_array($type, [PropertyType::Apartment, PropertyType::House, PropertyType::Hotel], true) ? $rooms + ($type === PropertyType::House ? 2 : 0) : null,
+            'rooms' => in_array($type, [PropertyType::Apartment, PropertyType::NewBuild, PropertyType::House, PropertyType::Hotel], true) ? $rooms + ($type === PropertyType::House ? 2 : 0) : null,
             'bedrooms' => in_array($type, [PropertyType::Apartment, PropertyType::House], true) ? max(1, $rooms - 1) : null,
             'bathrooms' => $type === PropertyType::Land ? null : fake()->numberBetween(1, 2),
             'floor' => $isApartment ? $floor : null,
@@ -128,6 +128,11 @@ class PropertyFactory extends Factory
                 'ka' => "{$rooms}-ოთახიანი ბინა {$feature['ka']}",
                 'en' => "{$rooms}-room apartment {$feature['en']}",
                 'ru' => "{$rooms}-комнатная квартира {$feature['ru']}",
+            ],
+            PropertyType::NewBuild => [
+                'ka' => "{$rooms}-ოთახიანი მშენებარე ბინა {$feature['ka']}",
+                'en' => "{$rooms}-room new-build apartment {$feature['en']}",
+                'ru' => "{$rooms}-комнатная новостройка {$feature['ru']}",
             ],
             PropertyType::House => fake()->randomElement([
                 ['ka' => 'კერძო სახლი ბაღით', 'en' => 'Private house with a garden', 'ru' => 'Частный дом с садом'],

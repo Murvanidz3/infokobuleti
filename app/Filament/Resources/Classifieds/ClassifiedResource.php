@@ -23,6 +23,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -74,6 +75,11 @@ class ClassifiedResource extends ListingResource
             SelectFilter::make('category_id')->label(__('admin.fields.category'))
                 ->relationship('category', 'slug', fn (Builder $query) => $query->where('module', CategoryModule::Classifieds))
                 ->getOptionLabelFromRecordUsing(fn (Category $category): string => Translatable::of($category, 'name')),
+            TernaryFilter::make('needs_category')->label(__('admin.fields.needs_category'))
+                ->queries(
+                    true: fn (Builder $query) => $query->whereIn('id', Classified::query()->needsCategory()->select('classifieds.id')),
+                    false: fn (Builder $query) => $query->whereNotIn('id', Classified::query()->needsCategory()->select('classifieds.id')),
+                ),
         ])->modifyQueryUsing(fn (Builder $query): Builder => $query->with(['user', 'media', 'category']));
     }
 

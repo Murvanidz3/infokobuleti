@@ -77,6 +77,11 @@ return [
         'remote' => 'Удалённо',
     ],
 
+    'vacancy_kind' => [
+        'offer' => 'Вакансия',
+        'seeking' => 'Ищу работу',
+    ],
+
     'experience' => [
         'none' => 'Без опыта',
         'under_1' => 'До 1 года',
@@ -196,12 +201,14 @@ return [
     'property_deal' => [
         'sale' => 'Продажа',
         'rent' => 'Аренда',
+        'mortgage' => 'Сдаётся в залог',
         'daily_rent' => 'Посуточно',
     ],
 
     'property_type' => [
         'apartment' => 'Квартира',
         'house' => 'Дом / дача',
+        'new_build' => 'Новостройка',
         'land' => 'Земельный участок',
         'commercial' => 'Коммерческая площадь',
         'hotel' => 'Отель',

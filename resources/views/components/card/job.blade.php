@@ -4,6 +4,7 @@
     'salary',
     'period',
     'type',
+    'kind' => null,
     'seasonal' => false,
     'posted',
     'url' => '#',
@@ -21,6 +22,9 @@
         <span class="flex min-w-0 items-center gap-2"><span class="truncate text-[15px] font-semibold text-navy">{{ $title }}</span><x-card.promotion-badge :promotion="$promotion" /></span>
         <span class="mt-[3px] block truncate text-[13px] text-secondary">{{ $employer }}</span>
         <span class="mt-2 flex flex-wrap items-center gap-2.5">
+            @if ($kind)
+                <x-badge variant="outline">{{ $kind }}</x-badge>
+            @endif
             <x-badge :variant="$seasonal ? 'outline' : 'outline-tint'">{{ $type }}</x-badge>
             <span class="inline-flex items-center gap-[5px] text-[12.5px] text-secondary"><x-icon name="clock" :size="14" />{{ $posted }}</span>
         </span>

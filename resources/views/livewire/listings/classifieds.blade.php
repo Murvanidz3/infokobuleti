@@ -9,6 +9,9 @@
                 @if ($children)
                     <x-filters.pills model="category" :multiple="false" class="mt-3" :options="[$rootSlug => __('site.filters.all_in_category')] + $children" />
                 @endif
+                @if ($grandchildren)
+                    <x-filters.pills model="category" :multiple="false" class="mt-3" :options="[$childSlug => __('site.filters.all_in_category')] + $grandchildren" />
+                @endif
             </x-filters.group>
 
             @foreach ($fields as $field)
