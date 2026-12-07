@@ -30,7 +30,7 @@ it('sends the security headers with a nonce that matches the inline scripts', fu
 });
 
 it('adds HSTS on HTTPS only', function () {
-    $this->get('/')->assertHeaderMissing('Strict-Transport-Security');
+    $this->get('http://localhost/')->assertHeaderMissing('Strict-Transport-Security');
     $this->get('https://localhost/')->assertHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
 });
 
