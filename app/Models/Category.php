@@ -103,7 +103,11 @@ class Category extends Model
                 : static::query()->find($category->parent_id);
         }
 
-        return new AttributeSchema($category?->attribute_schema ?? []);
+        if (! $category instanceof self) {
+            return new AttributeSchema([]);
+        }
+
+        return new AttributeSchema($category->attribute_schema ?? []);
     }
 
     /**
