@@ -618,7 +618,7 @@ final class SharedFields
     /**
      * Hour, day, week, month, or a fixed quote. Required once a price is entered on a new listing.
      * An existing classified whose period is still null may be saved without one: the column stays
-     * null and the card shows no suffix. ListingForm::withEditingContext() passes the id.
+     * null and the card shows no suffix. The id is the server edit id from ListingForm::withEditingContext(), never a form value from the browser.
      *
      * @param  list<string>  $allowed
      */

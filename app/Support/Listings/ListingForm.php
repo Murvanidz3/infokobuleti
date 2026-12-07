@@ -129,14 +129,18 @@ final class ListingForm
     }
 
     /**
-     * The listing being edited, so a stored null price period stays optional. Not a form field.
+     * Server-only id of the listing being edited, so a stored null price period stays optional.
+     * Any id already on the form is dropped. Callers pass the locked edit id or the draft's
+     * listing_id, never a value that arrived from the browser.
      *
      * @param  array<string, mixed>  $form
      * @return array<string, mixed>
      */
     public static function withEditingContext(array $form, ?int $listingId): array
     {
-        if ($listingId !== null) {
+        unset($form['_listing_id']);
+
+        if ($listingId !== null && $listingId > 0) {
             $form['_listing_id'] = $listingId;
         }
 
@@ -426,6 +430,8 @@ final class ListingForm
      */
     public static function normalize(string $type, array $form): array
     {
+        unset($form['_listing_id']);
+
         if ($type !== 'property') {
             return $form;
         }

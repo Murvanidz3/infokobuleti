@@ -8,6 +8,7 @@ use App\Enums\PricePeriod;
 use App\Enums\PropertyDeal;
 use App\Enums\PropertyType;
 use App\Enums\VacationType;
+use App\Livewire\Listings\ClassifiedIndex;
 use App\Models\Category;
 use App\Models\Classified;
 use App\Models\Property;
@@ -17,6 +18,7 @@ use App\Services\Account\OwnerListings;
 use App\Support\Listings\CardPresenter;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
 
 it('does not invent a sea distance and does not repeat the label', function () {
     $land = Property::factory()->published()->create([
@@ -165,6 +167,33 @@ it('shows condition on a goods card when its category is loaded', function () {
     $classified->load(['media', 'location', 'category']);
 
     expect(app(CardPresenter::class)->classified($classified)['meta'])->toContain(ItemCondition::Used->getLabel());
+});
+
+it('shows the category name on a card from the classified index', function () {
+    $root = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'parent_id' => null,
+        'slug' => 'sport-root',
+        'name' => ['ka' => 'სპორტი', 'en' => 'Sport', 'ru' => 'Спорт'],
+    ]);
+    $child = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'parent_id' => $root->id,
+        'slug' => 'bicycles',
+        'name' => ['ka' => 'ველოსიპედები', 'en' => 'Bicycles', 'ru' => 'Велосипеды'],
+    ]);
+    Classified::factory()->published()->create([
+        'category_id' => $child->id,
+        'title' => ['ka' => 'სამთო ველოსიპედი', 'en' => 'Mountain bike', 'ru' => 'Горный велосипед'],
+        'negotiable' => false,
+        'condition' => null,
+    ]);
+
+    $items = Livewire::test(ClassifiedIndex::class)->viewData('items');
+
+    expect($items)->toHaveCount(1)
+        ->and($items[0]['meta'])->toContain('ველოსიპედები')
+        ->and($items[0]['title'])->toBe('სამთო ველოსიპედი');
 });
 
 it('hides a zero view count and labels a positive one', function () {

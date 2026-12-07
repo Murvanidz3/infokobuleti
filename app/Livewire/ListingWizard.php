@@ -97,6 +97,14 @@ class ListingWizard extends Component
     /** @var list<array{label: string, lat: float, lng: float}> */
     public array $addressResults = [];
 
+    /**
+     * The form is public, so a request can add keys. The edit id is never one of them.
+     */
+    public function hydrate(): void
+    {
+        unset($this->form['_listing_id']);
+    }
+
     public function mount(OwnerListings $listings, ?string $editType = null, ?int $editId = null): void
     {
         $user = $this->user();
@@ -458,6 +466,7 @@ class ListingWizard extends Component
             throw ValidationException::withMessages(['type' => __('account.wizard.choose_type')]);
         }
 
+        unset($this->form['_listing_id']);
         $rules = ListingForm::rules($this->type, $step, ListingForm::withEditingContext($this->form, $this->editId));
 
         if ($rules !== []) {
@@ -470,6 +479,7 @@ class ListingWizard extends Component
      */
     private function persist(): ListingDraft
     {
+        unset($this->form['_listing_id']);
         $draft = $this->draft() ?? new ListingDraft(['user_id' => $this->user()->id, 'listing_type' => $this->editType, 'listing_id' => $this->editId]);
 
         $draft->fill([

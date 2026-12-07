@@ -308,6 +308,61 @@ it('uses the genitive of a Georgian attribute in format messages', function () {
         ->and($dimensions->errors()->first('photo'))->toBe('სურათის ზომები არასწორია.');
 });
 
+it('still requires a price period when a new listing injects another listing id', function () {
+    $root = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'parent_id' => null,
+        'slug' => 'spoof-services',
+        'name' => ['ka' => 'მომსახურება', 'en' => 'Services', 'ru' => 'Услуги'],
+        'classified_offer' => ClassifiedOffer::Service,
+    ]);
+    $child = Category::factory()->create([
+        'module' => CategoryModule::Classifieds,
+        'parent_id' => $root->id,
+        'slug' => 'spoof-cleaning',
+    ]);
+    $legacy = Classified::factory()->published()->for($this->user)->create([
+        'category_id' => $child->id,
+        'location_id' => $this->location->id,
+        'price' => 40,
+        'price_period' => null,
+    ]);
+    $spoofed = [
+        'category_id' => (string) $child->id,
+        'price' => '60',
+        'price_period' => '',
+        '_listing_id' => $legacy->id,
+    ];
+    $clean = ListingForm::withEditingContext($spoofed, null);
+
+    expect($clean)->not->toHaveKey('_listing_id');
+
+    $validator = Validator::make(['form' => $clean], ListingForm::rules('classified', 'price', $clean));
+
+    expect($validator->fails())->toBeTrue()
+        ->and($validator->errors()->has('form.price_period'))->toBeTrue();
+
+    Livewire::actingAs($this->user)->test(ListingWizard::class)
+        ->call('chooseType', 'classified')
+        ->set('form.parent_category_id', (string) $root->id)
+        ->set('form.category_id', (string) $child->id)
+        ->set('form._listing_id', $legacy->id)
+        ->call('next')
+        ->set('form.title.ka', 'განცხადება მომსახურებაზე')
+        ->set('form.description.ka', 'დეტალური აღწერა, რომელიც აკმაყოფილებს მინიმალურ სიგრძეს.')
+        ->call('next')
+        ->set('form.location_id', (string) $this->location->id)
+        ->call('next')
+        ->call('next')
+        ->set('form.price', '60')
+        ->set('form._listing_id', $legacy->id)
+        ->call('next')
+        ->assertHasErrors('form.price_period');
+
+    expect(ListingDraft::query()->where('user_id', $this->user->id)->whereNull('listing_id')->sole()->data)
+        ->not->toHaveKey('_listing_id');
+});
+
 it('saves a priced service or rental that has no price period yet', function (ClassifiedOffer $offer) {
     $root = Category::factory()->create([
         'module' => CategoryModule::Classifieds,

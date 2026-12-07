@@ -71,7 +71,7 @@ class Favorites extends Component
             ->when($this->type !== '', fn ($query) => $query->where('favoritable_type', $this->type))
             ->with(['favoritable' => fn (MorphTo $morph) => $morph->morphWith([
                 Property::class => ['media', 'location'],
-                Classified::class => ['media', 'location', 'category'],
+                Classified::class => ['media', 'location', 'category.parent'],
                 Vacancy::class => ['media', 'location', 'businessProfile'],
                 Place::class => ['media', 'location'],
                 Event::class => ['media', 'location'],
