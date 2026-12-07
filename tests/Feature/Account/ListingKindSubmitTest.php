@@ -228,6 +228,7 @@ it('creates a service classified with item condition still stored', function () 
         'module' => CategoryModule::Classifieds,
         'parent_id' => null,
         'slug' => 'services',
+        'classified_offer' => 'service',
     ]);
     $cleaning = Category::factory()->create([
         'module' => CategoryModule::Classifieds,

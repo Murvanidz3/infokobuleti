@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CategoryModule;
+use App\Enums\ClassifiedOffer;
 use App\Models\Concerns\HasSlug;
 use App\Models\Concerns\LogsStaffActivity;
 use App\Support\AttributeSchema;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Spatie\Translatable\HasTranslations;
 
-#[Fillable(['parent_id', 'module', 'name', 'slug', 'icon', 'sort', 'level', 'source_id', 'attribute_schema', 'is_active'])]
+#[Fillable(['parent_id', 'module', 'name', 'slug', 'icon', 'sort', 'level', 'source_id', 'attribute_schema', 'classified_offer', 'is_active'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
@@ -29,6 +30,7 @@ class Category extends Model
     {
         return [
             'module' => CategoryModule::class,
+            'classified_offer' => ClassifiedOffer::class,
             'attribute_schema' => 'array',
             'is_active' => 'boolean',
             'level' => 'integer',
@@ -52,6 +54,30 @@ class Category extends Model
 
         static::saved(fn () => CategoryTree::flush());
         static::deleted(fn () => CategoryTree::flush());
+    }
+
+    /**
+     * Goods, unless this category or an ancestor says otherwise. A null column inherits.
+     */
+    public function classifiedOffer(): ClassifiedOffer
+    {
+        $category = $this;
+
+        for ($depth = 0; $depth < 8 && $category !== null; $depth++) {
+            if ($category->classified_offer instanceof ClassifiedOffer) {
+                return $category->classified_offer;
+            }
+
+            if ($category->parent_id === null) {
+                break;
+            }
+
+            $category = $category->relationLoaded('parent')
+                ? $category->parent
+                : static::query()->find($category->parent_id);
+        }
+
+        return ClassifiedOffer::Goods;
     }
 
     /**

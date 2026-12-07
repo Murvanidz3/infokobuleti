@@ -59,6 +59,12 @@ return [
         'restaurant' => 'რესტორანი',
     ],
 
+    'classified_offer' => [
+        'goods' => 'საქონელი',
+        'service' => 'მომსახურება',
+        'rental' => 'გაქირავება',
+    ],
+
     'category_module' => [
         'classifieds' => 'განცხადებები',
         'vacancies' => 'ვაკანსიები',
@@ -274,6 +280,14 @@ return [
         'moderator' => 'მოდერატორი',
         'business' => 'ბიზნესი',
         'user' => 'მომხმარებელი',
+    ],
+
+    'price_period' => [
+        'hour' => 'საათი',
+        'day' => 'დღე',
+        'week' => 'კვირა',
+        'month' => 'თვე',
+        'fixed' => 'ფიქსირებული',
     ],
 
     'salary_period' => [

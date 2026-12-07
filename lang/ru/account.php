@@ -283,6 +283,7 @@ return [
             'lng' => 'Метка на карте',
             'photos' => 'Фото',
             'price' => 'Цена',
+            'price_period' => 'Период цены',
             'currency' => 'Валюта',
             'negotiable' => 'Цена договорная',
             'salary' => 'Зарплата',

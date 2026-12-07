@@ -7,7 +7,7 @@
 <div class="flex flex-col gap-7">
     @if ($type === 'property' || $type === 'classified')
         <section class="grid gap-4 md:grid-cols-[1fr_auto]">
-            <x-form.field :label="__('account.wizard.fields.price').($type === 'property' && ($form['deal'] ?? '') === 'rent' ? ' ('.__('listing.per_month').')' : '').($type === 'property' && ($form['deal'] ?? '') === 'daily_rent' ? ' ('.__('listing.per_day').')' : '')" for="wizard-price" :error="$errors->first('form.price')"
+            <x-form.field :label="__('account.wizard.fields.price').($type === 'property' && ($form['deal'] ?? '') === 'rent' ? ' ('.__('listing.per_month').')' : '').($type === 'property' && ($form['deal'] ?? '') === 'daily_rent' ? ' ('.__('listing.per_night').')' : '')" for="wizard-price" :error="$errors->first('form.price')"
                           :hint="$type === 'classified' ? __('account.wizard.hints.price_empty') : null" :optional="$type === 'classified'">
                 <input id="wizard-price" type="number" inputmode="decimal" min="0" wire:model.blur="form.price" class="{{ $control }} {{ $border('form.price') }}">
             </x-form.field>
@@ -19,6 +19,12 @@
                 <label class="flex min-h-11 cursor-pointer items-center gap-3 text-[15px] text-navy">
                     <input type="checkbox" wire:model.live="form.negotiable" class="size-5 shrink-0 cursor-pointer rounded-[5px] accent-coral">{{ __('account.wizard.fields.negotiable') }}
                 </label>
+                @if ($this->shows('price_period'))
+                    <div class="md:col-span-2">
+                        <span class="text-[13.5px] font-semibold text-navy">{{ __('account.wizard.fields.price_period') }}</span>
+                        <x-account.choice-pills class="mt-2" model="form.price_period" :options="$options['pricePeriods']" :label="__('account.wizard.fields.price_period')" :live="false" />
+                    </div>
+                @endif
             @endif
         </section>
         @if ($priceInsight ?? null)
@@ -61,6 +67,7 @@
         </section>
         @php
             $fields = array_values(array_filter([
+            $input('contact_name', __('account.wizard.fields.contact_name'), 'text', ['autocomplete' => 'name', 'maxlength' => 120], true),
             ($form['apply_method'] ?? '') === 'phone' ? $input('apply_phone', __('account.wizard.fields.contact_phone'), 'tel', ['inputmode' => 'tel', 'autocomplete' => 'tel', 'placeholder' => '+995 5XX XX XX XX']) : null,
             ($form['apply_method'] ?? '') === 'email' ? $input('apply_email', __('account.wizard.fields.contact_email'), 'email', ['autocomplete' => 'email']) : null,
         ]));

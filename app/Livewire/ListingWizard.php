@@ -16,6 +16,7 @@ use App\Enums\ItemCondition;
 use App\Enums\LandPurpose;
 use App\Enums\LandUtility;
 use App\Enums\ListedBy;
+use App\Enums\PricePeriod;
 use App\Enums\PropertyCondition;
 use App\Enums\PropertyDeal;
 use App\Enums\PropertyType;
@@ -39,9 +40,11 @@ use App\Services\Media\ImageSanitizer;
 use App\Services\PriceFormatter;
 use App\Support\AttributeSchema;
 use App\Support\Geo\SeaDistance;
+use App\Support\Listings\CardPresenter;
 use App\Support\Listings\ListingForm;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
@@ -93,6 +96,14 @@ class ListingWizard extends Component
 
     /** @var list<array{label: string, lat: float, lng: float}> */
     public array $addressResults = [];
+
+    /**
+     * The form is public, so a request can add keys. The edit id is never one of them.
+     */
+    public function hydrate(): void
+    {
+        unset($this->form['_listing_id']);
+    }
 
     public function mount(OwnerListings $listings, ?string $editType = null, ?int $editId = null): void
     {
@@ -181,26 +192,46 @@ class ListingWizard extends Component
         $this->chooseVacation();
     }
 
+    /** @var array<string, mixed> */
+    private array $formBeforeUpdate = [];
+
+    public function updating(string $property, mixed $value): void
+    {
+        if (! str_starts_with($property, 'form.')) {
+            return;
+        }
+
+        $key = substr($property, strlen('form.'));
+
+        if (in_array($key, ['parent_category_id', 'child_category_id', 'category_id'], true)) {
+            $this->formBeforeUpdate[$key] = $this->form[$key] ?? null;
+        }
+    }
+
     public function updated(string $property, mixed $value): void
     {
         if (! str_starts_with($property, 'form.')) {
             return;
         }
 
-        // Category changes reset what depends on them.
-        if ($property === 'form.parent_category_id') {
+        $changed = function (string $key) use ($value): bool {
+            return (string) ($this->formBeforeUpdate[$key] ?? '') !== (string) $value;
+        };
+
+        // Only a real category change drops the attributes that belong to it.
+        if ($property === 'form.parent_category_id' && $changed('parent_category_id')) {
             $this->form['child_category_id'] = '';
             $this->form['category_id'] = '';
             $this->form['attribute_values'] = [];
         }
 
-        if ($property === 'form.child_category_id') {
+        if ($property === 'form.child_category_id' && $changed('child_category_id')) {
             $children = Category::query()->where('parent_id', (int) $value)->where('is_active', true)->exists();
             $this->form['category_id'] = $children ? '' : (string) $value;
             $this->form['attribute_values'] = [];
         }
 
-        if ($property === 'form.category_id' && $this->type === 'classified') {
+        if ($property === 'form.category_id' && $this->type === 'classified' && $changed('category_id')) {
             $this->form['attribute_values'] = [];
         }
 
@@ -435,7 +466,8 @@ class ListingWizard extends Component
             throw ValidationException::withMessages(['type' => __('account.wizard.choose_type')]);
         }
 
-        $rules = ListingForm::rules($this->type, $step, $this->form);
+        unset($this->form['_listing_id']);
+        $rules = ListingForm::rules($this->type, $step, ListingForm::withEditingContext($this->form, $this->editId));
 
         if ($rules !== []) {
             $this->validate($rules, [], ListingForm::validationAttributes($this->form));
@@ -447,6 +479,7 @@ class ListingWizard extends Component
      */
     private function persist(): ListingDraft
     {
+        unset($this->form['_listing_id']);
         $draft = $this->draft() ?? new ListingDraft(['user_id' => $this->user()->id, 'listing_type' => $this->editType, 'listing_id' => $this->editId]);
 
         $draft->fill([
@@ -520,7 +553,9 @@ class ListingWizard extends Component
             ->map(fn (ListingDraft $draft): array => [
                 'id' => $draft->id,
                 'title' => trim((string) ($draft->data['title']['ka'] ?? '')) ?: __('account.listings.untitled'),
-                'type' => __('account.types.'.$draft->listing_type),
+                'type' => $draft->listing_type === 'property' && ($draft->data['rubric'] ?? '') === 'vacation'
+                    ? __('nav.hotels')
+                    : __('account.types.'.$draft->listing_type),
                 'updated' => app(DateFormatter::class)->relative($draft->updated_at ?? now()),
             ])
             ->all();
@@ -574,6 +609,7 @@ class ListingWizard extends Component
                 'children' => filled($this->form['parent_category_id'] ?? null) ? $this->categories(CategoryModule::Classifieds, (int) $this->form['parent_category_id']) : [],
                 'grandchildren' => filled($this->form['child_category_id'] ?? null) ? $this->categories(CategoryModule::Classifieds, (int) $this->form['child_category_id']) : [],
                 'conditions' => ItemCondition::options(),
+                'pricePeriods' => $this->pricePeriodOptions(),
             ],
             'vacancy' => [
                 'categories' => $this->categories(CategoryModule::Vacancies, null),
@@ -613,6 +649,7 @@ class ListingWizard extends Component
         $scopes = array_map(fn (AmenityScope $item): string => $item->value, is_array($scope) ? $scope : [$scope]);
 
         return Amenity::query()->whereIn('scope', $scopes)->orderBy('sort')->get()
+            ->unique('slug')
             ->mapWithKeys(fn (Amenity $amenity): array => [(string) $amenity->id => (string) $amenity->name])->all();
     }
 
@@ -688,8 +725,9 @@ class ListingWizard extends Component
         $pairs = [...$pairs, ...match ($this->type) {
             'classified' => [
                 [__('account.wizard.fields.category_id'), Category::query()->find(is_numeric($form['category_id']) ? (int) $form['category_id'] : null)?->name],
-                [__('account.wizard.fields.price'), $money($form['price'], 'currency') ?? __('site.price.on_request')],
-                [__('account.wizard.fields.condition'), $options['conditions'][$form['condition']] ?? null],
+                [__('account.wizard.fields.price'), $this->classifiedPriceText($money($form['price'], 'currency'))],
+                $this->shows('condition') ? [__('account.wizard.fields.condition'), $options['conditions'][$form['condition']] ?? null] : ['', null],
+                $this->shows('price_period') ? [__('account.wizard.fields.price_period'), PricePeriod::tryFrom((string) ($form['price_period'] ?? ''))?->getLabel()] : ['', null],
                 ...array_map(fn (array $field): array => [$field['label'], $this->attributeText($field, $form['attribute_values'][$field['key']] ?? null)], $this->schemaFields()),
             ],
             'vacancy' => [
@@ -700,7 +738,10 @@ class ListingWizard extends Component
                     : null],
                 [__('account.wizard.fields.experience'), $options['experience'][$form['experience']] ?? null],
                 [__('account.wizard.fields.languages'), $chosen($options['languages'], $form['languages'] ?? [])],
-                [__('account.wizard.fields.deadline'), $form['deadline'] ?? null],
+                [__('site.jobs.benefits'), $chosen($options['benefits'] ?? [], $form['benefits'] ?? [])],
+                [__('account.wizard.fields.apply_method'), $this->applySummary($form, $options)],
+                [__('account.wizard.fields.contact_name'), $form['contact_name'] ?? null],
+                [__('account.wizard.fields.deadline'), filled($form['deadline'] ?? null) ? app(DateFormatter::class)->date(Carbon::parse((string) $form['deadline'])) : null],
             ],
             default => [],
         }];
@@ -733,7 +774,7 @@ class ListingWizard extends Component
         return match (true) {
             $value === null || $value === '' || $value === [] => null,
             is_array($value) => array_values(array_intersect_key($field['choices'], array_flip(array_map('strval', $value)))),
-            is_bool($value) => $value ? __('account.wizard.yes') : null,
+            is_bool($value) => $value ? __('site.filters.yes') : __('site.filters.no'),
             default => ($field['choices'][(string) $value] ?? (string) $value).($field['unit'] ? ' '.$field['unit'] : ''),
         };
     }
@@ -750,6 +791,52 @@ class ListingWizard extends Component
         $form = ListingForm::normalize($this->type, $this->form);
 
         return in_array($field, app(Registry::class)->forForm($this->type, $form)->visibleFieldNames($form), true);
+    }
+
+    private function classifiedPriceText(?string $amount): string
+    {
+        $text = $amount ?? __('site.price.on_request');
+        $suffix = app(CardPresenter::class)->pricePeriodSuffix($this->form['price_period'] ?? null);
+
+        return $suffix === '' ? $text : $text.' '.$suffix;
+    }
+
+    /**
+     * @param  array<string, mixed>  $form
+     * @param  array<string, mixed>  $options
+     */
+    private function applySummary(array $form, array $options): ?string
+    {
+        $method = (string) ($form['apply_method'] ?? '');
+        $label = $options['applyMethods'][$method] ?? null;
+
+        if (! is_string($label) || $label === '') {
+            return null;
+        }
+
+        $detail = match ($method) {
+            ApplyMethod::Email->value => trim((string) ($form['apply_email'] ?? '')),
+            ApplyMethod::Phone->value => trim((string) ($form['apply_phone'] ?? '')),
+            default => '',
+        };
+
+        return $detail === '' ? $label : $label.' · '.$detail;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    private function pricePeriodOptions(): array
+    {
+        $key = app(Registry::class)->forForm('classified', ListingForm::normalize('classified', $this->form))->key();
+        $allowed = $key === 'classified.rental'
+            ? [PricePeriod::Hour->value, PricePeriod::Day->value, PricePeriod::Week->value, PricePeriod::Month->value]
+            : PricePeriod::values();
+
+        return collect(PricePeriod::cases())
+            ->filter(fn (PricePeriod $period): bool => in_array($period->value, $allowed, true))
+            ->mapWithKeys(fn (PricePeriod $period): array => [$period->value => $period->getLabel()])
+            ->all();
     }
 
     private function user(): User

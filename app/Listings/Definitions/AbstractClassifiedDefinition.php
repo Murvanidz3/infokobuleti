@@ -20,6 +20,16 @@ abstract class AbstractClassifiedDefinition extends AbstractListingDefinition
     }
 
     /**
+     * Periods a priced service or rental must choose. Empty means the field is not asked.
+     *
+     * @return list<string>
+     */
+    protected function pricePeriodValues(): array
+    {
+        return [];
+    }
+
+    /**
      * @return list<Step>
      */
     public function steps(): array
@@ -32,7 +42,10 @@ abstract class AbstractClassifiedDefinition extends AbstractListingDefinition
             ]),
             new Step('location', 3, SharedFields::location($this->location())),
             new Step('photos', 4, [SharedFields::photos($this->media())]),
-            new Step('price', 5, SharedFields::fixedPriceAndContact($this->price(), negotiable: true)),
+            new Step('price', 5, [
+                ...SharedFields::fixedPriceAndContact($this->price(), negotiable: true),
+                ...($this->pricePeriodValues() === [] ? [] : [SharedFields::pricePeriod($this->pricePeriodValues())]),
+            ]),
             new Step('preview', 6, []),
         ];
     }

@@ -2,7 +2,9 @@
 
 namespace App\Support\Listings;
 
+use App\Enums\ClassifiedOffer;
 use App\Enums\Currency;
+use App\Enums\PricePeriod;
 use App\Enums\PropertyDeal;
 use App\Enums\PropertyType;
 use App\Enums\SalaryPeriod;
@@ -106,8 +108,10 @@ class CardPresenter
 
         if ($property->floor !== null && $property->total_floors !== null) {
             $features[] = ['icon' => 'layers', 'text' => __('listing.floor', ['floor' => $property->floor, 'total' => $property->total_floors])];
-        } elseif ($property->land_area_m2 !== null && in_array($property->type, [PropertyType::House, PropertyType::Land], true)) {
+        } elseif ($property->land_area_m2 !== null && $property->type === PropertyType::House) {
             $features[] = ['icon' => 'house', 'text' => __('listing.yard', ['value' => $this->price->number((float) $property->land_area_m2)])];
+        } elseif ($property->land_area_m2 !== null && $property->type === PropertyType::Land) {
+            $features[] = ['icon' => 'house', 'text' => __('listing.land_area', ['value' => $this->price->number((float) $property->land_area_m2)])];
         }
 
         return $features;
@@ -118,7 +122,7 @@ class CardPresenter
      */
     public function classified(Classified $classified): array
     {
-        $category = $classified->category;
+        $category = $classified->relationLoaded('category') ? $classified->category : null;
         $published = $classified->published_at ?? $classified->created_at ?? Carbon::now();
 
         return [
@@ -126,12 +130,15 @@ class CardPresenter
             'title' => (string) $classified->title,
             'meta' => collect([
                 $category?->name,
-                $classified->condition?->getLabel(),
+                $this->showsItemCondition($classified) ? $classified->condition?->getLabel() : null,
                 $classified->negotiable ? __('site.classifieds.negotiable') : null,
             ])->filter()->implode(' · '),
             'price' => $this->classifiedPrice($classified),
             'time' => $this->dates->relative($published),
-            'icon' => collect([$category?->icon, $category?->parent?->icon])->first(fn (?string $icon): bool => Icon::has($icon)) ?? 'tag',
+            'icon' => collect([
+                $category?->icon,
+                $category !== null && $category->relationLoaded('parent') ? $category->parent?->icon : null,
+            ])->first(fn (?string $icon): bool => Icon::has($icon)) ?? 'tag',
             'isNew' => $published->greaterThan(Carbon::now()->subDay()),
             'url' => localized_route('classifieds.show', [$classified]),
             'image' => $classified->coverUrl('thumb'),
@@ -149,7 +156,38 @@ class CardPresenter
             return $classified->negotiable ? __('site.classifieds.negotiable') : __('site.price.on_request');
         }
 
-        return $this->price->format((float) $classified->price, $this->currency($classified->currency));
+        $text = $this->price->format((float) $classified->price, $this->currency($classified->currency));
+        $suffix = $this->pricePeriodSuffix($classified->price_period);
+
+        return $suffix === '' ? $text : $text.' '.$suffix;
+    }
+
+    public function pricePeriodSuffix(PricePeriod|string|null $period): string
+    {
+        $value = $period instanceof PricePeriod ? $period->value : (string) $period;
+        $key = match ($value) {
+            PricePeriod::Hour->value => 'listing.per_hour',
+            PricePeriod::Day->value => 'listing.per_day',
+            PricePeriod::Week->value => 'listing.per_week',
+            PricePeriod::Month->value => 'listing.per_month',
+            PricePeriod::Fixed->value => 'listing.per_fixed',
+            default => null,
+        };
+
+        return $key === null ? '' : (string) __($key);
+    }
+
+    /**
+     * Condition is a goods fact. Hide it when the category is missing or not loaded, so a service
+     * or rental card cannot fall open to "used".
+     */
+    private function showsItemCondition(Classified $classified): bool
+    {
+        if ($classified->condition === null || ! $classified->relationLoaded('category') || $classified->category === null) {
+            return false;
+        }
+
+        return $classified->category->classifiedOffer() === ClassifiedOffer::Goods;
     }
 
     /**
@@ -299,6 +337,22 @@ class CardPresenter
         return $meters >= 1000
             ? __('site.to_sea_km', ['distance' => $this->price->number(round($meters / 1000, 1))])
             : __('listing.to_sea', ['distance' => $this->price->number($meters)]);
+    }
+
+    /**
+     * Distance only ("2 km", "80 m"). The fact label already says "to the sea".
+     */
+    public function seaDistance(mixed $meters): ?string
+    {
+        if ($meters === null) {
+            return null;
+        }
+
+        $meters = (int) $meters;
+
+        return $meters >= 1000
+            ? __('listing.distance_km', ['distance' => $this->price->number(round($meters / 1000, 1))])
+            : __('listing.distance_m', ['distance' => $this->price->number($meters)]);
     }
 
     public function excerpt(mixed $text, int $length = 160): ?string

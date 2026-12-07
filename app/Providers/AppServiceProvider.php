@@ -39,6 +39,7 @@ use App\Services\Telegram\FakeTelegramBot;
 use App\Services\Telegram\HttpTelegramBot;
 use App\Support\Features;
 use App\Support\Listings\PublicCache;
+use App\Support\Validation\GeorgianAttributeGrammar;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
@@ -51,6 +52,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 use Laravel\Scout\EngineManager;
 use Livewire\Livewire;
@@ -160,6 +162,12 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Model::preventLazyLoading(! $this->app->isProduction());
+
+        foreach (['regex', 'not_regex', 'dimensions'] as $rule) {
+            Validator::replacer($rule, function (string $message, string $attribute, string $rule, array $parameters, \Illuminate\Validation\Validator $validator): string {
+                return GeorgianAttributeGrammar::message($message, $validator->getDisplayableAttribute($attribute));
+            });
+        }
 
         $this->logSlowQueries();
         $this->reportBackupProblems();

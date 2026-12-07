@@ -247,6 +247,7 @@ function vacancyWizardRules(): array
             'form.apply_method' => ['required', $enum.':in:"site","phone","email"'],
             'form.apply_phone' => ['nullable', 'string', 'max:24', 'regex:/^[\d\s()+-]{9,24}$/'],
             'form.apply_email' => ['nullable', 'email:rfc', 'max:190'],
+            'form.contact_name' => ['nullable', 'string', 'max:120'],
         ],
         'preview' => [],
     ];
@@ -261,6 +262,7 @@ it('registers one definition per listing kind', function () {
         'property.vacation',
         'classified.goods',
         'classified.service',
+        'classified.rental',
         'vacancy',
     ]);
 });
@@ -278,6 +280,7 @@ it('keeps the wizard steps in the current order', function (string $key) {
     'vacation' => 'property.vacation',
     'goods' => 'classified.goods',
     'service' => 'classified.service',
+    'rental' => 'classified.rental',
     'vacancy' => 'vacancy',
 ]);
 
@@ -297,7 +300,8 @@ it('declares the fields the wizard edits, in validation order', function (string
     'commercial' => ['property.commercial', commercialFields()],
     'vacation' => ['property.vacation', vacationFields()],
     'goods' => ['classified.goods', classifiedFields(true)],
-    'service' => ['classified.service', classifiedFields(false)],
+    'service' => ['classified.service', classifiedFields(false, true)],
+    'rental' => ['classified.rental', classifiedFields(false, true)],
     'vacancy' => ['vacancy', vacancyFields()],
 ]);
 
@@ -414,6 +418,7 @@ it('selects the service definition for a services category and drops item condit
         'module' => CategoryModule::Classifieds,
         'parent_id' => null,
         'slug' => 'services',
+        'classified_offer' => 'service',
     ]);
     $cleaning = Category::factory()->create([
         'module' => CategoryModule::Classifieds,
@@ -497,6 +502,7 @@ it('describes price, place and photos the way the wizard enforces them', functio
     'vacation' => ['property.vacation', PriceKind::Fixed, true, 1, 100000000000, false, true, true],
     'goods' => ['classified.goods', PriceKind::OptionalQuote, false, 0, 1000000000, false, false, false],
     'service' => ['classified.service', PriceKind::OptionalQuote, false, 0, 1000000000, false, false, false],
+    'rental' => ['classified.rental', PriceKind::OptionalQuote, false, 0, 1000000000, false, false, false],
     'vacancy' => ['vacancy', PriceKind::SalaryRange, false, 0, 1000000, false, false, false],
 ]);
 
@@ -600,8 +606,14 @@ function propertyShape(array $overrides): array
 /**
  * @return array<string, list<string>>
  */
-function classifiedFields(bool $condition = true): array
+function classifiedFields(bool $condition = true, bool $pricePeriod = false): array
 {
+    $price = ['price', 'currency', 'negotiable', 'contact_name', 'contact_phone'];
+
+    if ($pricePeriod) {
+        $price[] = 'price_period';
+    }
+
     return [
         'type' => ['parent_category_id', 'category_id'],
         'details' => $condition
@@ -609,7 +621,7 @@ function classifiedFields(bool $condition = true): array
             : ['title', 'description', 'attribute_values'],
         'location' => ['location_id', 'address', 'lat', 'lng'],
         'photos' => ['photos'],
-        'price' => ['price', 'currency', 'negotiable', 'contact_name', 'contact_phone'],
+        'price' => $price,
         'preview' => [],
     ];
 }
@@ -624,7 +636,7 @@ function vacancyFields(): array
         'details' => ['title', 'description', 'experience', 'languages', 'benefits', 'deadline'],
         'location' => ['location_id', 'address', 'lat', 'lng'],
         'photos' => ['photos'],
-        'price' => ['salary_min', 'salary_max', 'salary_currency', 'salary_period', 'apply_method', 'apply_phone', 'apply_email'],
+        'price' => ['salary_min', 'salary_max', 'salary_currency', 'salary_period', 'apply_method', 'apply_phone', 'apply_email', 'contact_name'],
         'preview' => [],
     ];
 }

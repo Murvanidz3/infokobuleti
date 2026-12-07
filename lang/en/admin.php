@@ -166,6 +166,9 @@ return [
         'unverify' => 'Remove verification',
     ],
     'categories' => [
+        'offer' => 'Listing kind',
+        'offer_inherit' => 'Inherit',
+        'offer_help' => 'Empty means goods when the parent is empty too. A child category inherits its parent kind.',
         'slug_help' => 'Leave empty to generate it automatically.',
         'schema_help' => 'Fields a classified in this category asks for (e.g. brand, mileage).',
         'types' => [
