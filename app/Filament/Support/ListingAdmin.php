@@ -47,14 +47,18 @@ use Illuminate\Database\Eloquent\Model;
 final class ListingAdmin
 {
     /**
-     * Photos for the public gallery collection (thumb, card, large). Reorder changes the cover,
-     * which is the first item.
+     * Photos for the public gallery collection (thumb, card, large). The first item is the cover.
+     *
+     * FilePond draws the stored list backwards, and sends a drag back reversed, unless
+     * appendFiles() is on. The public site reads order_column ascending, so the saved
+     * order has to be the order the admin sees.
      */
     public static function galleryField(): FileUpload
     {
         return FileUpload::make('gallery')
             ->label(__('admin.fields.gallery'))
             ->multiple()
+            ->appendFiles()
             ->reorderable()
             ->image()
             ->disk((string) config('media-library.disk_name', 'public'))

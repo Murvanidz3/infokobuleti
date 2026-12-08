@@ -132,6 +132,77 @@ it('autosaves a draft that survives a page refresh', function () {
         ->assertSet('draftId', 0);
 });
 
+it('shows the review photo at the public card ratio', function () {
+    $html = propertyWizard($this->user, $this->location)->html();
+
+    expect($html)->toContain('aspect-3/2')
+        ->and($html)->toContain('object-cover')
+        ->and($html)->not->toContain('md:aspect-auto');
+});
+
+it('keeps dragged wizard photos in that order on the review and the owner preview', function () {
+    Bus::fake([AnnounceToModerators::class]);
+
+    $wizard = Livewire::actingAs($this->user)->test(ListingWizard::class)
+        ->call('chooseType', 'property')
+        ->set('form.deal', 'sale')
+        ->set('form.property_type', 'apartment')
+        ->call('next')
+        ->set('form.title.ka', 'ოროთახიანი ბინა ზღვასთან')
+        ->set('form.description.ka', 'ნათელი ბინა ახალ კორპუსში, ზღვიდან რამდენიმე ნაბიჯში.')
+        ->set('form.area_m2', '64')
+        ->set('form.rooms', '2')
+        ->call('next')
+        ->set('form.location_id', (string) $this->location->id)
+        ->call('setPin', 41.8193, 41.7769)
+        ->call('next')
+        ->set('upload', jpeg('a.jpg'))
+        ->set('upload', jpeg('b.jpg'))
+        ->set('upload', jpeg('c.jpg'))
+        ->call('movePhoto', 2, 0);
+
+    $names = array_map(
+        fn (array $photo): string => basename((string) parse_url($photo['url'], PHP_URL_PATH)),
+        $wizard->get('form.photos'),
+    );
+
+    $wizard->call('next')
+        ->set('form.price', '72000')
+        ->set('form.currency', 'USD')
+        ->call('next');
+
+    $preview = $wizard->html();
+    $positions = array_map(fn (string $name): int|false => strpos($preview, $name), $names);
+
+    expect($positions[0])->not->toBeFalse()
+        ->and($positions[1])->not->toBeFalse()
+        ->and($positions[2])->not->toBeFalse()
+        ->and($positions[0])->toBeLessThan($positions[1])
+        ->and($positions[1])->toBeLessThan($positions[2]);
+
+    $wizard->call('submit')->assertHasNoErrors();
+
+    $property = Property::query()->where('user_id', $this->user->id)->first();
+
+    expect($property)->not->toBeNull();
+
+    $page = $this->actingAs($this->user)->get(localized_route('real-estate.show', [$property]));
+
+    $page->assertOk();
+    $html = $page->getContent();
+    $shown = array_map(
+        fn (string $name): int|false => strpos($html, pathinfo($name, PATHINFO_FILENAME)),
+        $names,
+    );
+
+    expect($shown[0])->not->toBeFalse()
+        ->and($shown[1])->not->toBeFalse()
+        ->and($shown[2])->not->toBeFalse()
+        ->and($shown[0])->toBeLessThan($shown[1])
+        ->and($shown[1])->toBeLessThan($shown[2])
+        ->and($property->fresh()->getFirstMedia('gallery')?->file_name)->toBe($names[0]);
+});
+
 it('stores photos on the draft, strips metadata, reorders and removes them', function () {
     $wizard = Livewire::actingAs($this->user)->test(ListingWizard::class)
         ->call('chooseType', 'property')
