@@ -3,8 +3,8 @@
 namespace App\Listings;
 
 use App\Enums\Currency;
-use App\Enums\PropertyDeal;
 use App\Services\PriceFormatter;
+use App\Support\Listings\CardPresenter;
 
 /**
  * Review-step facts for one listing definition. Every filled field the wizard is showing
@@ -63,12 +63,9 @@ final class ReviewSummary
                 ? $form['currency']
                 : Currency::GEL->value;
             $formatted = $price->format((float) $raw, $currency);
+            $deal = is_string($form['deal'] ?? null) ? $form['deal'] : null;
 
-            if (($form['deal'] ?? '') === PropertyDeal::DailyRent->value) {
-                return $formatted.' '.__('listing.per_night');
-            }
-
-            return $formatted;
+            return $formatted.CardPresenter::propertyDealSuffix($deal);
         }
 
         if (in_array($field->name, ['area_m2', 'land_area_m2'], true) && is_numeric($raw)) {

@@ -13,6 +13,7 @@ use App\Models\Amenity;
 use App\Models\Location;
 use App\Models\User;
 use App\Services\PriceFormatter;
+use App\Support\Listings\CardPresenter;
 use Database\Factories\Support\Kobuleti;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Http\UploadedFile;
@@ -81,6 +82,7 @@ it('lists every filled house field on the review step, including bedrooms', func
         ->and(summaryValue($wizard, __('account.wizard.fields.location_id')))->toBe('ბულვარი')
         ->and(summaryValue($wizard, __('account.wizard.fields.contact_name')))->toBe('ნინო ბერიძე')
         ->and(summaryValue($wizard, __('account.wizard.fields.contact_phone')))->toBe('+995 599 12 34 56')
+        ->and(summaryValue($wizard, __('account.wizard.fields.price')))->toBe(app(PriceFormatter::class)->format(1000, 'USD').' '.__('listing.per_month'))
         ->and(summaryLabels($wizard))->not->toContain(__('account.wizard.fields.floor'));
 
     $wizard->assertSeeHtml('საძინებლები')->assertSeeHtml('3');
@@ -200,6 +202,7 @@ it('lists land purpose and utilities and leaves out house fields', function () {
         ->and(summaryValue($wizard, __('account.wizard.fields.purpose')))->toBe(LandPurpose::Agricultural->getLabel())
         ->and(summaryValue($wizard, __('account.wizard.fields.utilities')))->toBe(LandUtility::Water->getLabel().', '.LandUtility::Electricity->getLabel())
         ->and(summaryValue($wizard, __('account.wizard.fields.land_area_m2')))->toBe(__('listing.area', ['value' => '500']))
+        ->and(summaryValue($wizard, __('account.wizard.fields.price')))->toBe(app(PriceFormatter::class)->format(1000, 'USD'))
         ->and(summaryLabels($wizard))->not->toContain(__('account.wizard.fields.bedrooms'));
 });
 
@@ -228,6 +231,15 @@ it('lists the commercial subtype on the review step', function () {
         ->and(summaryLabels($wizard))->not->toContain(__('account.wizard.fields.bedrooms'))
         ->and(summaryLabels($wizard))->not->toContain(__('account.wizard.fields.rooms'));
 });
+
+it('uses the public property period suffix in every locale', function (string $locale) {
+    app()->setLocale($locale);
+
+    expect(CardPresenter::propertyDealSuffix(PropertyDeal::Rent))->toBe(' '.__('listing.per_month'))
+        ->and(CardPresenter::propertyDealSuffix(PropertyDeal::DailyRent))->toBe(' '.__('listing.per_night'))
+        ->and(CardPresenter::propertyDealSuffix(PropertyDeal::Sale))->toBe('')
+        ->and(CardPresenter::propertyDealSuffix('rent'))->toBe(' '.__('listing.per_month'));
+})->with(['ka', 'en', 'ru']);
 
 function listingReviewPreview(Testable $wizard, string $price = '1000', ?string $website = null): Testable
 {

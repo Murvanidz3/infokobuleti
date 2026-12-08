@@ -475,22 +475,46 @@ it('saves an edit draft that has no price period key', function () {
         ->and((float) $classified->fresh()->price)->toBe(80.0);
 });
 
-it('keeps a vacation draft title when the next step is blocked', function () {
-    Livewire::actingAs($this->user)->test(ListingWizard::class)
+it('saves a vacation draft title and description without pressing next', function () {
+    $wizard = Livewire::actingAs($this->user)->test(ListingWizard::class)
         ->call('chooseVacation')
         ->set('form.vacation_type', 'apartment')
         ->call('next')
-        ->assertSee('wire:model="form.title.ka"', false)
-        ->assertDontSee('wire:model.blur="form.title', false)
+        ->assertSee('wire:model.live.debounce.500ms="form.title.ka"', false)
+        ->assertSee('wire:model.live.debounce.500ms="form.description.ka"', false)
+        ->assertSee('wire:model.live.debounce.500ms="form.title.en"', false)
         ->set('form.title.ka', 'ზღვის ბინა')
-        ->call('next')
-        ->assertHasErrors('form.description.ka');
+        ->set('form.description.ka', 'ნათელი ბინა ზღვის პირას.');
 
-    expect(ListingDraft::query()->where('user_id', $this->user->id)->whereNull('listing_id')->sole()->data['title']['ka'])->toBe('ზღვის ბინა');
+    $wizard->set('form.title.ka', 'ზღვის ბინა');
+
+    $drafts = ListingDraft::query()->where('user_id', $this->user->id)->whereNull('listing_id')->get();
+
+    expect($drafts)->toHaveCount(1)
+        ->and($drafts->sole()->data['title']['ka'])->toBe('ზღვის ბინა')
+        ->and($drafts->sole()->data['description']['ka'])->toBe('ნათელი ბინა ზღვის პირას.');
 
     Livewire::actingAs($this->user)->test(ListingWizard::class)
         ->assertSee('ზღვის ბინა')
         ->assertDontSee(__('account.listings.untitled'));
+});
+
+it('saves a classified draft title without pressing next', function () {
+    $cars = carCategory();
+
+    Livewire::actingAs($this->user)->test(ListingWizard::class)
+        ->call('chooseType', 'classified')
+        ->set('form.parent_category_id', (string) $cars->parent_id)
+        ->set('form.category_id', (string) $cars->id)
+        ->call('next')
+        ->set('form.title.ka', 'ტოიოტა')
+        ->set('form.description.ka', 'მეორადი ავტომობილი სრული ისტორიით.');
+
+    $drafts = ListingDraft::query()->where('user_id', $this->user->id)->whereNull('listing_id')->get();
+
+    expect($drafts)->toHaveCount(1)
+        ->and($drafts->sole()->data['title']['ka'])->toBe('ტოიოტა')
+        ->and($drafts->sole()->listing_type)->toBe('classified');
 });
 
 it('labels a monthly rent price without parentheses', function () {
@@ -528,7 +552,7 @@ it('formats mileage on the review step', function () {
         ->set('form.attribute_values.mileage', '98000')
         ->set('form.condition', ItemCondition::Used->value)
         ->call('next')
-        ->assertSee('wire:model="form.title.ka"', false)
+        ->assertSee('wire:model.live.debounce.500ms="form.title.ka"', false)
         ->set('form.title.ka', 'ჰონდა')
         ->set('form.description.ka', 'დეტალური აღწერა, რომელიც აკმაყოფილებს მინიმალურ სიგრძეს.')
         ->call('next')
