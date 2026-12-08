@@ -84,7 +84,8 @@ class VacancyIndex extends ListingIndex
     protected function applySort(Builder $query, string $sort): void
     {
         match ($sort) {
-            'newest', 'recommended' => $query->orderByPromotion(),
+            'newest' => $query->orderByNewest(),
+            'recommended' => $query->orderByPromotion(),
             'salary_desc' => $query->orderByRaw('coalesce(salary_max, salary_min) desc nulls last'),
             default => $query->orderByPromotion(),
         };

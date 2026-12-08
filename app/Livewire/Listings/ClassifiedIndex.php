@@ -104,7 +104,8 @@ class ClassifiedIndex extends ListingIndex
     protected function applySort(Builder $query, string $sort): void
     {
         match ($sort) {
-            'newest', 'recommended' => $query->orderByPromotion(),
+            'newest' => $query->orderByNewest(),
+            'recommended' => $query->orderByPromotion(),
             'price_asc' => $query->orderByRaw('price_gel asc nulls last'),
             'price_desc' => $query->orderByRaw('price_gel desc nulls last'),
             default => $query->orderByPromotion(),
