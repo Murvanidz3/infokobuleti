@@ -41,8 +41,11 @@ abstract class ListingIndex extends Component
     #[Url(except: '')]
     public string $q = '';
 
-    #[Url(except: 'recommended')]
-    public string $sort = 'recommended';
+    /** Promoted listings stay pinned, then newest published_at, then id. */
+    public const string DEFAULT_SORT = 'newest';
+
+    #[Url(except: self::DEFAULT_SORT)]
+    public string $sort = self::DEFAULT_SORT;
 
     /** Grid, list or map (?view= in the URL). */
     #[Url(as: 'view', except: 'grid')]
@@ -83,7 +86,7 @@ abstract class ListingIndex extends Component
     abstract protected function applyFilters(Builder $query): void;
 
     /**
-     * @return array<string, string> key => label; the first one is the default ("recommended")
+     * @return array<string, string> key => label; the first one is the default ("newest")
      */
     abstract protected function sortOptions(): array;
 
@@ -148,7 +151,7 @@ abstract class ListingIndex extends Component
         }
 
         if (! array_key_exists($this->sort, $this->sortOptions())) {
-            $this->sort = 'recommended';
+            $this->sort = self::DEFAULT_SORT;
         }
 
         if (! in_array($this->display, $this->views(), true)) {
@@ -170,7 +173,7 @@ abstract class ListingIndex extends Component
         }
 
         if ($base === 'sort' && ! array_key_exists($this->sort, $this->sortOptions())) {
-            $this->sort = 'recommended';
+            $this->sort = self::DEFAULT_SORT;
         }
     }
 
@@ -292,7 +295,7 @@ abstract class ListingIndex extends Component
             ->withPath($this->path)
             ->appends(array_filter([
                 ...$this->activeFilters(),
-                'sort' => $this->sort !== 'recommended' ? $this->sort : null,
+                'sort' => $this->sort !== self::DEFAULT_SORT ? $this->sort : null,
                 'view' => $this->display !== $this->views()[0] ? $this->display : null,
             ], fn (mixed $value): bool => $value !== null));
 

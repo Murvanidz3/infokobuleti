@@ -94,8 +94,8 @@ class ClassifiedIndex extends ListingIndex
     protected function sortOptions(): array
     {
         return [
-            'recommended' => __('site.sort.recommended'),
             'newest' => __('site.sort.newest'),
+            'recommended' => __('site.sort.recommended'),
             'price_asc' => __('site.sort.price_asc'),
             'price_desc' => __('site.sort.price_desc'),
         ];
@@ -104,7 +104,7 @@ class ClassifiedIndex extends ListingIndex
     protected function applySort(Builder $query, string $sort): void
     {
         match ($sort) {
-            'newest' => $query->latest('published_at'),
+            'newest', 'recommended' => $query->orderByPromotion(),
             'price_asc' => $query->orderByRaw('price_gel asc nulls last'),
             'price_desc' => $query->orderByRaw('price_gel desc nulls last'),
             default => $query->orderByPromotion(),
