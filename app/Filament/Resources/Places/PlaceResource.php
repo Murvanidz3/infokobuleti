@@ -10,6 +10,7 @@ use App\Filament\Support\Translatable;
 use App\Models\Place;
 use BackedEnum;
 use Filament\Forms\Components\KeyValue;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -43,8 +44,10 @@ class PlaceResource extends ListingResource
             Translatable::tabs([
                 'title' => fn (string $name) => TextInput::make($name)->maxLength(160),
                 'description' => fn (string $name) => Textarea::make($name)->rows(3),
-                'content' => fn (string $name) => Textarea::make($name)->rows(10),
+                'content' => fn (string $name) => RichEditor::make($name)
+                    ->toolbarButtons([['bold', 'italic', 'link'], ['h2', 'h3'], ['bulletList', 'orderedList', 'blockquote'], ['undo', 'redo']]),
             ], required: ['title']),
+            ListingAdmin::galleryField(),
             Section::make(__('admin.sections.details'))
                 ->schema([
                     Select::make('type')->options(PlaceType::class)->required(),

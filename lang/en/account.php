@@ -95,7 +95,7 @@ return [
         'deleted' => 'Deleted listing',
         'empty_title' => 'No favorites yet',
         'empty_text' => 'Tap the heart on any card to save it here.',
-        'browse' => 'Browse hotels',
+        'browse' => 'Browse listings',
     ],
 
     'searches' => [
@@ -122,7 +122,7 @@ return [
 
     'notifications' => [
         'title' => 'Notifications',
-        'subtitle' => 'Moderation, new messages, bookings and reminders in one place.',
+        'subtitle' => 'Moderation, new messages and reminders in one place.',
         'list' => 'Notifications',
         'all' => 'All',
         'unread' => 'Unread',
@@ -360,7 +360,7 @@ return [
 
     'messages' => [
         'title' => 'Messages',
-        'subtitle' => 'Conversations with buyers, guests and sellers.',
+        'subtitle' => 'Conversations with buyers and sellers.',
         'list' => 'Conversations',
         'pick' => 'Choose a conversation on the left.',
         'empty_title' => 'No conversations yet',

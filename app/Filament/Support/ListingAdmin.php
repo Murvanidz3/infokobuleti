@@ -19,6 +19,7 @@ use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Field;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -45,6 +46,27 @@ use Illuminate\Database\Eloquent\Model;
  */
 final class ListingAdmin
 {
+    /**
+     * Photos for the public gallery collection (thumb, card, large). Reorder changes the cover,
+     * which is the first item.
+     */
+    public static function galleryField(): FileUpload
+    {
+        return FileUpload::make('gallery')
+            ->label(__('admin.fields.gallery'))
+            ->multiple()
+            ->reorderable()
+            ->image()
+            ->disk((string) config('media-library.disk_name', 'public'))
+            ->directory('gallery-uploads')
+            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/heic'])
+            ->maxSize(20 * 1024)
+            ->maxFiles(30)
+            ->panelLayout('grid')
+            ->dehydrated(false)
+            ->columnSpanFull();
+    }
+
     /**
      * The standard listing table with module-specific columns and filters in the middle.
      *

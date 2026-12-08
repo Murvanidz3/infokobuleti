@@ -59,7 +59,7 @@ class AmenityResource extends Resource
             Translatable::tabs(['name' => fn (string $name) => TextInput::make($name)->maxLength(80)], required: ['name']),
             Grid::make(3)->schema([
                 Select::make('scope')->options(AmenityScope::class)->required(),
-                TextInput::make('group')->maxLength(32),
+                Select::make('group')->options(self::groups())->searchable(),
                 TextInput::make('slug')->required()->maxLength(64),
                 TextInput::make('icon')->maxLength(32),
                 Toggle::make('is_filterable')->default(true)->inline(false),
@@ -73,7 +73,7 @@ class AmenityResource extends Resource
             ->columns([
                 TextColumn::make('name')->getStateUsing(fn (Amenity $record): string => Translatable::of($record, 'name'))->weight('medium'),
                 TextColumn::make('scope')->badge()->color('gray'),
-                TextColumn::make('group')->placeholder('—'),
+                TextColumn::make('group')->placeholder('—')->formatStateUsing(fn (?string $state): string => filled($state) ? (self::groups()[$state] ?? $state) : '—'),
                 TextColumn::make('slug')->toggleable(isToggledHiddenByDefault: true),
                 IconColumn::make('is_filterable')->boolean(),
             ])
@@ -81,6 +81,20 @@ class AmenityResource extends Resource
             ->reorderable('sort')
             ->defaultSort('sort')
             ->recordActions([EditAction::make(), DeleteAction::make()]);
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public static function groups(): array
+    {
+        $labels = [];
+
+        foreach (['general', 'food', 'leisure', 'family', 'services', 'interior', 'utilities', 'building', 'outdoor'] as $group) {
+            $labels[$group] = __('admin.amenity_groups.'.$group);
+        }
+
+        return $labels;
     }
 
     public static function getPages(): array

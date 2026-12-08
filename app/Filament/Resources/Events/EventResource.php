@@ -49,6 +49,7 @@ class EventResource extends ListingResource
                 'description' => fn (string $name) => Textarea::make($name)->rows(6),
                 'venue' => fn (string $name) => TextInput::make($name)->maxLength(160),
             ], required: ['title']),
+            ListingAdmin::galleryField(),
             Section::make(__('admin.sections.details'))
                 ->schema([
                     DateTimePicker::make('starts_at')->seconds(false)->required(),

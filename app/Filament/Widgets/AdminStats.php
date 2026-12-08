@@ -55,8 +55,12 @@ class AdminStats extends StatsOverviewWidget
             ->selectRaw('listing_type, count(*) as total')
             ->groupBy('listing_type')
             ->pluck('total', 'listing_type');
+        $types = collect(['property', 'classified', 'vacancy', 'place', 'article', 'event'])
+            ->merge($live->keys())
+            ->unique()
+            ->values();
         $stats[] = Stat::make(__('admin.dashboard.active_listings'), number_format((int) $live->sum()))
-            ->description(collect(['property', 'classified', 'vacancy'])->map(fn (string $type): string => __('admin.morph.'.$type).' '.($live[$type] ?? 0))->implode(' · '))
+            ->description($types->map(fn (string $type): string => __('admin.morph.'.$type).' '.($live[$type] ?? 0))->implode(' · '))
             ->icon(Heroicon::OutlinedSquares2x2)
             ->chart($this->dailyCounts(AdminListing::query()->getQuery()))
             ->chartColor('primary');

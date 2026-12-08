@@ -11,6 +11,8 @@ use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\SetAdminLocale;
 use App\Http\Middleware\TrackUserSessions;
 use Filament\Actions\Action;
+use Filament\Actions\CreateAction;
+use Filament\Actions\DeleteBulkAction;
 use Filament\Enums\DatabaseNotificationsPosition;
 use Filament\Enums\GlobalSearchPosition;
 use Filament\Enums\ThemeMode;
@@ -182,6 +184,19 @@ class AdminPanelProvider extends PanelProvider
 
             return Lang::has($key) ? __($key) : null;
         };
+
+        // Create and bulk-delete modals title-case the model label. That transform turns
+        // Georgian mkhedruli into Mtavruli, so the modal uses the label as written.
+        CreateAction::configureUsing(function (CreateAction $action): void {
+            $action->modalHeading(fn (): string => __('filament-actions::create.single.modal.heading', [
+                'label' => $action->getModelLabel(),
+            ]));
+        });
+        DeleteBulkAction::configureUsing(function (DeleteBulkAction $action): void {
+            $action->modalHeading(fn (): string => __('filament-actions::delete.multiple.modal.heading', [
+                'label' => $action->getPluralModelLabel(),
+            ]));
+        });
 
         Field::configureUsing(fn (Field $field) => $field->label(fn (): ?string => $label($field->getName())));
         Column::configureUsing(fn (Column $column) => $column->label(fn (): ?string => $label($column->getName())));

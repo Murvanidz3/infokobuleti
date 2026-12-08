@@ -26,7 +26,7 @@
                 <div>
                     <div class="flex flex-wrap items-start justify-between gap-4">
                         <h1 class="min-w-0 font-serif text-[clamp(25px,2.6vw,34px)] leading-[1.25] font-semibold text-balance text-navy">{{ $classified->title }}</h1>
-                        <x-detail.actions type="classified" :id="$classified->id" :title="$classified->title" :saved="$saved" />
+                        <x-detail.actions type="classified" :id="$classified->id" :title="$classified->title" :saved="$saved" :owner-id="$classified->user_id" />
                     </div>
                     <p class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[14px] text-secondary">
                         <span class="flex items-center gap-1.5"><x-icon name="pin" :size="16" class="text-navy" />{{ $address }}</span>
@@ -58,6 +58,7 @@
                     @endif
                 </div>
                 <x-detail.owner :owner="$owner" type="classified" :id="$classified->id" :has-phone="$hasPhone" :title="$classified->title" />
+                <x-ad-banner placement="listing_sidebar" />
                 <p class="flex gap-2.5 rounded-tile bg-surface-alt p-4 text-[13px] leading-[1.55] text-secondary"><x-icon name="shield" :size="18" class="shrink-0 text-navy" />{{ __('site.detail.safety') }}</p>
             </aside>
         </div>

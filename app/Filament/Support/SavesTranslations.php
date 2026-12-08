@@ -21,6 +21,70 @@ trait SavesTranslations
 
     /**
      * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeFill(array $data): array
+    {
+        $record = $this->getRecord();
+
+        if ($record instanceof Model && method_exists($record, 'getMedia')) {
+            $data['gallery'] = GallerySync::state($record);
+        }
+
+        return $data;
+    }
+
+    protected function afterCreate(): void
+    {
+        $this->syncGallery();
+    }
+
+    protected function afterSave(): void
+    {
+        $this->syncGallery();
+    }
+
+    private function syncGallery(): void
+    {
+        $record = $this->getRecord();
+
+        if (! $record instanceof Model || ! method_exists($record, 'addMediaFromDisk')) {
+            return;
+        }
+
+        $state = $this->form->getRawState();
+
+        if (! array_key_exists('gallery', $state)) {
+            return;
+        }
+
+        $incoming = GallerySync::paths($state['gallery']);
+        $current = GallerySync::state($record);
+
+        if ($incoming === $current) {
+            return;
+        }
+
+        GallerySync::apply($record, $incoming, $this->galleryWasCleared($current));
+    }
+
+    /**
+     * A blank gallery is a removal only when this request changed the field away from the saved photos.
+     * An untouched or unhydrated field also arrives as an empty array and must not wipe the collection.
+     *
+     * @param  list<string>  $current
+     */
+    private function galleryWasCleared(array $current): bool
+    {
+        if ($current === []) {
+            return false;
+        }
+
+        return GallerySync::paths($this->getOldSchemaState('data.gallery')) === $current;
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
      */
     protected function handleRecordUpdate(Model $record, array $data): Model
     {

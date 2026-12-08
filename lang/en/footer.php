@@ -18,6 +18,7 @@ return [
         'advertising' => 'Advertise with us',
         'terms' => 'Terms and conditions',
         'privacy' => 'Privacy',
+        'cookies' => 'Cookies',
         'help' => 'Help',
     ],
 ];

@@ -150,6 +150,16 @@ return [
         'event' => 'Action',
         'description' => 'Description',
         'changes' => 'Changes',
+        'empty' => 'No history yet',
+        'status_changed' => ':from → :to',
+        'changed_fields' => 'Changed: :fields',
+        'events' => [
+            'created' => 'Created',
+            'updated' => 'Updated',
+            'deleted' => 'Deleted',
+            'status_changed' => 'Status changed',
+            'homepage_updated' => 'Homepage updated',
+        ],
     ],
     'business' => [
         'verify' => 'Verify',
@@ -198,7 +208,7 @@ return [
     'homepage' => [
         'title' => 'Homepage',
         'featured' => 'Featured listings',
-        'featured_help' => 'These hotels and properties are shown first on the homepage.',
+        'featured_help' => 'Published vacation listings (hotels and daily rentals) are shown first. If this list is empty, the homepage fills the section with paid homepage placements, then other published vacation listings.',
         'hero' => 'Hero photo',
         'season' => 'Season',
         'seasons' => [
@@ -222,6 +232,8 @@ return [
     ],
     'reports' => [
         'handle' => 'Handle',
+        'edit' => 'Edit',
+        'view' => 'View on the site',
     ],
     'reviews' => [
         'publish' => 'Publish',
@@ -507,6 +519,23 @@ return [
         'issued_by' => 'Issued by',
         'note' => 'Note',
         'price_plan' => 'Price plan',
+        'commercial_subtype' => 'Commercial subtype',
+        'vacation_type' => 'Vacation type',
+        'purpose' => 'Purpose',
+        'guests' => 'Guests',
+        'gallery' => 'Photos',
+        'listings_count' => 'Listings',
+    ],
+    'amenity_groups' => [
+        'general' => 'General',
+        'food' => 'Food and drink',
+        'leisure' => 'Leisure',
+        'family' => 'Family',
+        'services' => 'Services',
+        'interior' => 'Interior',
+        'utilities' => 'Utilities',
+        'building' => 'Building',
+        'outdoor' => 'Outdoor',
     ],
     'contact' => [
         'handled' => 'Handled',
@@ -548,6 +577,7 @@ return [
         'card_received' => 'Received by card',
         'prepaid' => 'prepaid, not in totals',
         'empty' => 'No sales in this period.',
+        'empty_card' => 'Card receipts for this period are shown below. They are bank payments and can exist without a sales order.',
         'presets' => [
             'month' => 'This month',
             'last_month' => 'Last month',
@@ -572,7 +602,7 @@ return [
             'business-insights' => 'Conversion, best day to bump, price vs market in package analytics.',
         ],
         'needs' => [
-            'telegram' => 'Needs TELEGRAM_BOT_TOKEN in .env.',
+            'telegram' => 'The Telegram bot is not connected yet.',
             'vapid' => 'Needs VAPID keys (php artisan webpush:keys).',
         ],
     ],

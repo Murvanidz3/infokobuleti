@@ -35,7 +35,7 @@
                         <span class="flex items-center gap-1.5"><x-icon name="building" :size="16" class="text-navy" />{{ $owner['name'] }}</span>
                         <span class="flex items-center gap-1.5"><x-icon name="pin" :size="16" class="text-navy" />{{ $address }}</span>
                     </p>
-                    <div class="mt-4"><x-detail.actions type="vacancy" :id="$vacancy->id" :title="$vacancy->title" :saved="$saved" /></div>
+                    <div class="mt-4"><x-detail.actions type="vacancy" :id="$vacancy->id" :title="$vacancy->title" :saved="$saved" :owner-id="$vacancy->user_id" /></div>
                 </div>
 
                 <x-detail.facts :facts="$facts" />
@@ -103,6 +103,7 @@
                     @endif
                 </div>
                 <x-detail.owner :owner="$owner" type="vacancy" :id="$vacancy->id" :has-phone="$hasPhone" :title="$vacancy->title" />
+                <x-ad-banner placement="listing_sidebar" />
             </aside>
         </div>
 

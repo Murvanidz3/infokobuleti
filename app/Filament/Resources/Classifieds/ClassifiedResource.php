@@ -47,6 +47,7 @@ class ClassifiedResource extends ListingResource
                 'title' => fn (string $name) => TextInput::make($name)->maxLength(160),
                 'description' => fn (string $name) => Textarea::make($name)->rows(6),
             ], required: ['title']),
+            ListingAdmin::galleryField(),
             Section::make(__('admin.sections.details'))
                 ->schema([
                     self::categorySelect(CategoryModule::Classifieds),

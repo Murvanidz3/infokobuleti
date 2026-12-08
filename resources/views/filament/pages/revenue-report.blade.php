@@ -35,7 +35,7 @@
                             @endforeach
                         </tr>
                     @empty
-                        <tr><td colspan="6">{{ __('admin.revenue.empty') }}</td></tr>
+                        <tr><td colspan="6">{{ __('admin.revenue.empty') }}@if (($report['card_received'] ?? 0) > 0) {{ __('admin.revenue.empty_card') }}@endif</td></tr>
                     @endforelse
                 </tbody>
                 <tfoot>

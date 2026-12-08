@@ -1,5 +1,13 @@
 @php
-    $socials = ['facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'telegram' => 'Telegram'];
+    $linkIsSet = function (mixed $url): bool {
+        return is_string($url) && $url !== '' && $url !== '#';
+    };
+    $socials = collect(['facebook' => 'Facebook', 'instagram' => 'Instagram', 'youtube' => 'YouTube', 'telegram' => 'Telegram'])
+        ->mapWithKeys(fn (string $label, string $network): array => [$network => ['label' => $label, 'url' => site_setting('social.'.$network, config('site.social.'.$network))]])
+        ->filter(fn (array $social): bool => $linkIsSet($social['url']));
+    $apps = collect(['app_store' => 'App Store', 'google_play' => 'Google Play'])
+        ->mapWithKeys(fn (string $label, string $store): array => [$store => ['label' => $label, 'url' => site_setting('apps.'.$store, config('site.apps.'.$store))]])
+        ->filter(fn (array $app): bool => $linkIsSet($app['url']));
 @endphp
 
 <footer class="border-t border-white/8 bg-navy pt-[clamp(56px,5vw,72px)] pb-8 text-line-strong">
@@ -8,15 +16,17 @@
             <div class="max-w-[300px]">
                 <x-logo size="footer" />
                 <p class="mt-4 text-sm leading-[1.7]">{{ __('footer.about') }}</p>
-                <ul class="mt-5 flex gap-2.5" aria-label="{{ __('footer.social') }}">
-                    @foreach ($socials as $network => $label)
-                        <li>
-                            <a href="{{ site_setting('social.'.$network, config('site.social.'.$network)) }}" aria-label="{{ $label }}" class="grid size-10 place-items-center rounded-full border border-white/18 text-white transition-colors duration-200 hover:border-coral hover:bg-coral hover:text-white">
-                                <x-icon :name="$network" :size="18" />
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
+                @if ($socials->isNotEmpty())
+                    <ul class="mt-5 flex gap-2.5" aria-label="{{ __('footer.social') }}">
+                        @foreach ($socials as $network => $social)
+                            <li>
+                                <a href="{{ $social['url'] }}" aria-label="{{ $social['label'] }}" class="grid size-10 place-items-center rounded-full border border-white/18 text-white transition-colors duration-200 hover:border-coral hover:bg-coral hover:text-white">
+                                    <x-icon :name="$network" :size="18" />
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
 
             <nav aria-labelledby="footer-portal">
@@ -47,17 +57,19 @@
                 </address>
             </div>
 
-            <div>
-                <h2 class="mb-4 text-[13px] font-semibold tracking-[0.02em] text-white">{{ __('footer.app') }}</h2>
-                <div class="flex flex-col items-start gap-2.5">
-                    @foreach (['app_store' => 'App Store', 'google_play' => 'Google Play'] as $store => $label)
-                        <a href="{{ config('site.apps.'.$store) }}" class="flex min-w-40 flex-col rounded-field border border-white/24 px-4 py-[9px] text-white transition-colors duration-200 hover:bg-white/8 hover:text-white">
-                            <span class="text-[11px] text-line-strong">{{ __('footer.download') }}</span>
-                            <span class="mt-px text-[15px] font-semibold">{{ $label }}</span>
-                        </a>
-                    @endforeach
+            @if ($apps->isNotEmpty())
+                <div>
+                    <h2 class="mb-4 text-[13px] font-semibold tracking-[0.02em] text-white">{{ __('footer.app') }}</h2>
+                    <div class="flex flex-col items-start gap-2.5">
+                        @foreach ($apps as $app)
+                            <a href="{{ $app['url'] }}" class="flex min-w-40 flex-col rounded-field border border-white/24 px-4 py-[9px] text-white transition-colors duration-200 hover:bg-white/8 hover:text-white">
+                                <span class="text-[11px] text-line-strong">{{ __('footer.download') }}</span>
+                                <span class="mt-px text-[15px] font-semibold">{{ $app['label'] }}</span>
+                            </a>
+                        @endforeach
+                    </div>
                 </div>
-            </div>
+            @endif
         </div>
 
         <div class="mt-14 flex flex-wrap justify-between gap-4 border-t border-white/10 pt-6 text-[13px]">

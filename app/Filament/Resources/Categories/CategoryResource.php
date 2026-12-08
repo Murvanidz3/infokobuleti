@@ -129,7 +129,7 @@ class CategoryResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('parent')->withCount('children'))
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('parent')->withCount(['children', 'classifieds', 'vacancies', 'articles', 'events']))
             ->columns([
                 TextColumn::make('name')
                     ->getStateUsing(function (Category $record): string {
@@ -142,6 +142,8 @@ class CategoryResource extends Resource
                 TextColumn::make('module')->badge()->color('gray'),
                 TextColumn::make('parent.slug')->label(__('admin.fields.parent'))->formatStateUsing(fn ($state, Category $record): string => Translatable::of($record->parent, 'name'))->placeholder('—'),
                 TextColumn::make('children_count')->label(__('admin.fields.children'))->counts('children'),
+                TextColumn::make('listings_count')->label(__('admin.fields.listings_count'))
+                    ->getStateUsing(fn (Category $record): int => (int) $record->getAttribute('classifieds_count') + (int) $record->getAttribute('vacancies_count') + (int) $record->getAttribute('articles_count') + (int) $record->getAttribute('events_count')),
                 TextColumn::make('attribute_schema')->label(__('admin.fields.attribute_schema'))->getStateUsing(fn (Category $record): int => count($record->attribute_schema ?? [])),
                 IconColumn::make('is_active')->boolean(),
             ])
