@@ -182,32 +182,67 @@ it('sorts the default list newest first and keeps paid promotions pinned', funct
     namedProperty('Bumped old', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => now()->subDays(12), 'promotion_level' => 0, 'bumped_at' => now()->subHour(), 'price' => 700, 'currency' => 'GEL']);
     namedProperty('Vip older', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => now()->subDays(30), 'promotion_level' => 1, 'bumped_at' => null, 'price' => 50, 'currency' => 'GEL']);
 
-    $pinnedNewest = ['Vip older', 'Bumped old', 'Newer plain', 'Same later id', 'Same earlier id', 'Older plain'];
+    $byDate = ['Vip older', 'Newer plain', 'Same later id', 'Same earlier id', 'Older plain', 'Bumped old'];
+    $byBump = ['Vip older', 'Bumped old', 'Newer plain', 'Same later id', 'Same earlier id', 'Older plain'];
 
-    expect(listedTitles(Livewire::test(PropertyIndex::class)))->toBe($pinnedNewest)
-        ->and(listedTitles(Livewire::test(PropertyIndex::class)->set('sort', 'recommended')))->toBe($pinnedNewest)
+    expect(listedTitles(Livewire::test(PropertyIndex::class)))->toBe($byDate)
+        ->and(listedTitles(Livewire::test(PropertyIndex::class)->set('deal', 'sale')))->toBe($byDate)
+        ->and(listedTitles(Livewire::test(PropertyIndex::class)->set('sort', 'recommended')))->toBe($byBump)
         ->and(listedTitles(Livewire::test(PropertyIndex::class)->set('sort', 'price_asc')))->toBe(['Vip older', 'Newer plain', 'Same later id', 'Same earlier id', 'Bumped old', 'Older plain']);
 });
 
-it('uses the same newest default on vacation, classifieds and vacancies', function () {
-    Property::factory()->create(['title' => ['ka' => 'Older stay', 'en' => 'Older stay'], 'deal' => PropertyDeal::DailyRent, 'type' => PropertyType::Apartment, 'vacation_type' => VacationType::Apartment, 'published_at' => now()->subDays(6), 'promotion_level' => 0, 'bumped_at' => null]);
-    Property::factory()->create(['title' => ['ka' => 'Newer stay', 'en' => 'Newer stay'], 'deal' => PropertyDeal::DailyRent, 'type' => PropertyType::Apartment, 'vacation_type' => VacationType::Apartment, 'published_at' => now()->subHour(), 'promotion_level' => 0, 'bumped_at' => null]);
-    Property::factory()->create(['title' => ['ka' => 'Vip stay', 'en' => 'Vip stay'], 'deal' => PropertyDeal::DailyRent, 'type' => PropertyType::Apartment, 'vacation_type' => VacationType::Apartment, 'published_at' => now()->subDays(20), 'promotion_level' => 2, 'bumped_at' => null]);
+it('keeps super vip and vip above a fresh listing and ignores bumps on newest', function (string $kind) {
+    $fresh = now()->subMinutes(28);
+    $old = now()->subDays(14);
 
-    Classified::factory()->create(['title' => ['ka' => 'Older ad', 'en' => 'Older ad'], 'published_at' => now()->subDays(6), 'promotion_level' => 0, 'bumped_at' => null]);
-    Classified::factory()->create(['title' => ['ka' => 'Newer ad', 'en' => 'Newer ad'], 'published_at' => now()->subHour(), 'promotion_level' => 0, 'bumped_at' => null]);
-    Classified::factory()->create(['title' => ['ka' => 'Vip ad', 'en' => 'Vip ad'], 'published_at' => now()->subDays(20), 'promotion_level' => 2, 'bumped_at' => null]);
+    $make = function (string $title, array $attributes) use ($kind): void {
+        $shared = ['title' => ['ka' => $title, 'en' => $title], ...$attributes];
 
-    Vacancy::factory()->create(['title' => ['ka' => 'Older job', 'en' => 'Older job'], 'published_at' => now()->subDays(6), 'promotion_level' => 0, 'bumped_at' => null]);
-    Vacancy::factory()->create(['title' => ['ka' => 'Newer job', 'en' => 'Newer job'], 'published_at' => now()->subHour(), 'promotion_level' => 0, 'bumped_at' => null]);
-    Vacancy::factory()->create(['title' => ['ka' => 'Vip job', 'en' => 'Vip job'], 'published_at' => now()->subDays(20), 'promotion_level' => 2, 'bumped_at' => null]);
+        match ($kind) {
+            'sale' => Property::factory()->create(['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, ...$shared]),
+            'rent' => Property::factory()->create(['deal' => PropertyDeal::Rent, 'type' => PropertyType::Apartment, ...$shared]),
+            'vacation' => Property::factory()->create(['deal' => PropertyDeal::DailyRent, 'type' => PropertyType::Apartment, 'vacation_type' => VacationType::Apartment, ...$shared]),
+            'classifieds' => Classified::factory()->create($shared),
+            'vacancies' => Vacancy::factory()->create($shared),
+        };
+    };
 
-    $vacation = Livewire::withQueryParams(['rubric' => 'vacation'])->test(PropertyIndex::class);
+    $make('Bumped old', ['published_at' => $old, 'promotion_level' => 0, 'bumped_at' => now()->subHour()]);
+    $make('Fresh', ['published_at' => $fresh, 'promotion_level' => 0, 'bumped_at' => null]);
+    $make('Vip', ['published_at' => now()->subDays(20), 'promotion_level' => 1, 'bumped_at' => null]);
+    $make('Super vip', ['published_at' => now()->subDays(40), 'promotion_level' => 2, 'bumped_at' => now()]);
 
-    expect($vacation->get('sort'))->toBe('newest')
-        ->and(listedTitles($vacation))->toBe(['Vip stay', 'Newer stay', 'Older stay'])
-        ->and(listedTitles(Livewire::test(ClassifiedIndex::class)))->toBe(['Vip ad', 'Newer ad', 'Older ad'])
-        ->and(listedTitles(Livewire::test(VacancyIndex::class)))->toBe(['Vip job', 'Newer job', 'Older job']);
+    $index = match ($kind) {
+        'sale' => Livewire::test(PropertyIndex::class)->set('deal', 'sale'),
+        'rent' => Livewire::test(PropertyIndex::class)->set('deal', 'rent'),
+        'vacation' => Livewire::withQueryParams(['rubric' => 'vacation'])->test(PropertyIndex::class),
+        'classifieds' => Livewire::test(ClassifiedIndex::class),
+        'vacancies' => Livewire::test(VacancyIndex::class),
+    };
+
+    expect(listedTitles($index))->toBe(['Super vip', 'Vip', 'Fresh', 'Bumped old'])
+        ->and(listedTitles($index->set('sort', 'recommended')))->toBe(['Super vip', 'Vip', 'Bumped old', 'Fresh']);
+})->with(['sale', 'rent', 'vacation', 'classifieds', 'vacancies']);
+
+it('sorts a classified with no publish date by when it was created', function () {
+    Classified::factory()->create([
+        'title' => ['ka' => 'Bumped old ad', 'en' => 'Bumped old ad'],
+        'published_at' => now()->subDays(12),
+        'promotion_level' => 0,
+        'bumped_at' => now()->subMinutes(10),
+    ]);
+    Classified::factory()->create([
+        'title' => ['ka' => 'Just created', 'en' => 'Just created'],
+        'published_at' => null,
+        'created_at' => now()->subMinutes(28),
+        'promotion_level' => 0,
+        'bumped_at' => null,
+    ]);
+
+    $index = Livewire::test(ClassifiedIndex::class);
+
+    expect(listedTitles($index))->toBe(['Just created', 'Bumped old ad'])
+        ->and(listedTitles($index->set('sort', 'recommended')))->toBe(['Bumped old ad', 'Just created']);
 });
 
 it('falls back to newest when the sort parameter is not a current option', function () {

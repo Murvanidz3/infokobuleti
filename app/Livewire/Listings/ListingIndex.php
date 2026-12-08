@@ -41,7 +41,7 @@ abstract class ListingIndex extends Component
     #[Url(except: '')]
     public string $q = '';
 
-    /** Promoted listings stay pinned, then newest published_at, then id. */
+    /** Super VIP, then VIP, then publish date. A bump does not change this order. id breaks ties. */
     public const string DEFAULT_SORT = 'newest';
 
     #[Url(except: self::DEFAULT_SORT)]

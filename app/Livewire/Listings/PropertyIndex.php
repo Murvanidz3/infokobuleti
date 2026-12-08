@@ -110,7 +110,8 @@ class PropertyIndex extends ListingIndex
     protected function applySort(Builder $query, string $sort): void
     {
         match ($sort) {
-            'newest', 'recommended' => $query->orderByPromotion(),
+            'newest' => $query->orderByNewest(),
+            'recommended' => $query->orderByPromotion(),
             'price_asc' => $query->orderByRaw('price_gel asc nulls last'),
             'price_desc' => $query->orderByRaw('price_gel desc nulls last'),
             'area_desc' => $query->orderByRaw('area_m2 desc nulls last'),

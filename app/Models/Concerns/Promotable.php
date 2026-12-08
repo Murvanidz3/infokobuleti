@@ -48,6 +48,21 @@ trait Promotable
     }
 
     /**
+     * Super VIP > VIP, then publish date. A bump does not move a listing up. A missing
+     * published_at falls back to created_at, and null dates sort last (Postgres DESC is NULLS FIRST).
+     *
+     * @param  Builder<static>  $query
+     */
+    public function scopeOrderByNewest(Builder $query): void
+    {
+        $published = $this->qualifyColumn('published_at');
+        $created = $this->qualifyColumn('created_at');
+
+        $query->orderByDesc($this->qualifyColumn('promotion_level'))
+            ->orderByRaw("coalesce({$published}, {$created}) desc nulls last");
+    }
+
+    /**
      * Same order, but promoted items take turns: within each level they are shuffled by a seed
      * that changes every few minutes (config payments.rotation_minutes), so every VIP gets the
      * homepage's first slots in turn.
