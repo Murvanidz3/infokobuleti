@@ -12,6 +12,7 @@ use App\Livewire\ListingWizard;
 use App\Models\Amenity;
 use App\Models\Location;
 use App\Models\User;
+use App\Services\PriceFormatter;
 use Database\Factories\Support\Kobuleti;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Http\UploadedFile;
@@ -73,8 +74,8 @@ it('lists every filled house field on the review step, including bedrooms', func
         ->and(summaryValue($wizard, __('account.wizard.fields.bedrooms')))->toBe('3')
         ->and(summaryValue($wizard, __('account.wizard.fields.deal')))->toBe(PropertyDeal::Rent->getLabel())
         ->and(summaryValue($wizard, __('account.wizard.fields.property_type')))->toBe(PropertyType::House->getLabel())
-        ->and(summaryValue($wizard, __('account.wizard.fields.area_m2')))->toBe('120 m²')
-        ->and(summaryValue($wizard, __('account.wizard.fields.land_area_m2')))->toBe('400 m²')
+        ->and(summaryValue($wizard, __('account.wizard.fields.area_m2')))->toBe(__('listing.area', ['value' => '120']))
+        ->and(summaryValue($wizard, __('account.wizard.fields.land_area_m2')))->toBe(__('listing.area', ['value' => '400']))
         ->and(summaryValue($wizard, __('account.wizard.fields.total_floors')))->toBe('2')
         ->and(summaryValue($wizard, __('account.wizard.fields.listed_by')))->toBe(ListedBy::Owner->getLabel())
         ->and(summaryValue($wizard, __('account.wizard.fields.location_id')))->toBe('ბულვარი')
@@ -128,7 +129,8 @@ it('lists check-in, check-out and amenities for a guesthouse and hides hotel-onl
     ])
         ->and(summaryValue($wizard, __('account.wizard.fields.vacation_type')))->toBe(VacationType::Guesthouse->getLabel())
         ->and(summaryValue($wizard, __('account.wizard.fields.guests')))->toBe('4')
-        ->and(summaryValue($wizard, __('account.wizard.fields.distance_to_sea_m')))->toBe('80 m')
+        ->and(summaryValue($wizard, __('account.wizard.fields.distance_to_sea_m')))->toBe(__('listing.distance_m', ['distance' => '80']))
+        ->and(summaryValue($wizard, __('account.wizard.fields.price')))->toBe(app(PriceFormatter::class)->format(150, 'GEL').' '.__('listing.per_night'))
         ->and(summaryValue($wizard, __('account.wizard.fields.check_in')))->toBe('15:00')
         ->and(summaryValue($wizard, __('account.wizard.fields.check_out')))->toBe('11:00')
         ->and(summaryValue($wizard, __('account.wizard.fields.rooms_count')))->toBe('6')
@@ -197,7 +199,7 @@ it('lists land purpose and utilities and leaves out house fields', function () {
     ])
         ->and(summaryValue($wizard, __('account.wizard.fields.purpose')))->toBe(LandPurpose::Agricultural->getLabel())
         ->and(summaryValue($wizard, __('account.wizard.fields.utilities')))->toBe(LandUtility::Water->getLabel().', '.LandUtility::Electricity->getLabel())
-        ->and(summaryValue($wizard, __('account.wizard.fields.land_area_m2')))->toBe('500 m²')
+        ->and(summaryValue($wizard, __('account.wizard.fields.land_area_m2')))->toBe(__('listing.area', ['value' => '500']))
         ->and(summaryLabels($wizard))->not->toContain(__('account.wizard.fields.bedrooms'));
 });
 
@@ -222,7 +224,7 @@ it('lists the commercial subtype on the review step', function () {
     expect(summaryValue($wizard, __('account.wizard.fields.commercial_subtype')))->toBe('სხვა')
         ->and(summaryValue($wizard, __('account.wizard.fields.floor')))->toBe('1')
         ->and(summaryValue($wizard, __('account.wizard.fields.total_floors')))->toBe('4')
-        ->and(summaryValue($wizard, __('account.wizard.fields.area_m2')))->toBe('90 m²')
+        ->and(summaryValue($wizard, __('account.wizard.fields.area_m2')))->toBe(__('listing.area', ['value' => '90']))
         ->and(summaryLabels($wizard))->not->toContain(__('account.wizard.fields.bedrooms'))
         ->and(summaryLabels($wizard))->not->toContain(__('account.wizard.fields.rooms'));
 });

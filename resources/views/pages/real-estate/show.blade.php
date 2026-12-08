@@ -58,7 +58,9 @@
                     @if ($card['converted'])
                         <p class="mt-1 text-[14px] text-secondary">{{ $card['converted'] }}</p>
                     @endif
-                    <p class="mt-3 text-[13px] text-secondary">{{ __('site.detail.published', ['date' => $property->published_at?->format('d.m.Y') ?? '—']) }} · {{ __('site.detail.views', ['count' => $property->views_count]) }}</p>
+                    @if ($property->published_at)
+                        <p class="mt-3 text-[13px] text-secondary">{{ __('site.detail.published', ['date' => $property->published_at->format('d.m.Y')]) }} · {{ __('site.detail.views', ['count' => $property->views_count]) }}</p>
+                    @endif
                 </div>
                 <x-insights.price :insight="$insight" />
                 <x-detail.owner :owner="$owner" type="property" :id="$property->id" :has-phone="$hasPhone" :title="$property->title" />

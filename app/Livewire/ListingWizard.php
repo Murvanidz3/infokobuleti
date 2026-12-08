@@ -39,6 +39,7 @@ use App\Services\Listings\ListingLimits;
 use App\Services\Media\ImageSanitizer;
 use App\Services\PriceFormatter;
 use App\Support\AttributeSchema;
+use App\Support\AttributeValue;
 use App\Support\Geo\SeaDistance;
 use App\Support\Listings\CardPresenter;
 use App\Support\Listings\ListingForm;
@@ -46,6 +47,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -244,6 +246,11 @@ class ListingWizard extends Component
 
     public function next(): void
     {
+        // Save before validation so a blocked step still keeps what was just typed (the title).
+        if ($this->type !== '') {
+            $this->persist();
+        }
+
         $this->validateStep(ListingForm::STEPS[$this->step - 1]);
 
         if ($this->step < count(ListingForm::STEPS)) {
@@ -727,7 +734,6 @@ class ListingWizard extends Component
                 [__('account.wizard.fields.category_id'), Category::query()->find(is_numeric($form['category_id']) ? (int) $form['category_id'] : null)?->name],
                 [__('account.wizard.fields.price'), $this->classifiedPriceText($money($form['price'], 'currency'))],
                 $this->shows('condition') ? [__('account.wizard.fields.condition'), $options['conditions'][$form['condition']] ?? null] : ['', null],
-                $this->shows('price_period') ? [__('account.wizard.fields.price_period'), PricePeriod::tryFrom((string) ($form['price_period'] ?? ''))?->getLabel()] : ['', null],
                 ...array_map(fn (array $field): array => [$field['label'], $this->attributeText($field, $form['attribute_values'][$field['key']] ?? null)], $this->schemaFields()),
             ],
             'vacancy' => [
@@ -775,13 +781,28 @@ class ListingWizard extends Component
             $value === null || $value === '' || $value === [] => null,
             is_array($value) => array_values(array_intersect_key($field['choices'], array_flip(array_map('strval', $value)))),
             is_bool($value) => $value ? __('site.filters.yes') : __('site.filters.no'),
-            default => ($field['choices'][(string) $value] ?? (string) $value).($field['unit'] ? ' '.$field['unit'] : ''),
+            is_numeric($value) && filled($field['unit'] ?? null) => AttributeValue::text($value, $field['unit']),
+            default => ($field['choices'][(string) $value] ?? (string) $value).($field['unit'] ? ' '.$this->unitLabel($field['unit']) : ''),
         };
     }
 
     /**
      * Whether the current listing definition shows this field.
      */
+    /**
+     * Schema unit in the current language (km, m²), or the raw token when it has no translation.
+     */
+    public function unitLabel(?string $unit): string
+    {
+        if ($unit === null || $unit === '') {
+            return '';
+        }
+
+        $key = 'units.'.$unit;
+
+        return Lang::has($key) ? (string) __($key) : $unit;
+    }
+
     public function shows(string $field): bool
     {
         if ($this->type === '') {

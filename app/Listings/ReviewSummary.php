@@ -3,6 +3,7 @@
 namespace App\Listings;
 
 use App\Enums\Currency;
+use App\Enums\PropertyDeal;
 use App\Services\PriceFormatter;
 
 /**
@@ -61,16 +62,21 @@ final class ReviewSummary
             $currency = is_string($form['currency'] ?? null) && in_array($form['currency'], Currency::values(), true)
                 ? $form['currency']
                 : Currency::GEL->value;
+            $formatted = $price->format((float) $raw, $currency);
 
-            return $price->format((float) $raw, $currency);
+            if (($form['deal'] ?? '') === PropertyDeal::DailyRent->value) {
+                return $formatted.' '.__('listing.per_night');
+            }
+
+            return $formatted;
         }
 
         if (in_array($field->name, ['area_m2', 'land_area_m2'], true) && is_numeric($raw)) {
-            return $raw.' m²';
+            return __('listing.area', ['value' => $price->number((float) $raw)]);
         }
 
         if ($field->name === 'distance_to_sea_m' && is_numeric($raw)) {
-            return $raw.' m';
+            return __('listing.distance_m', ['distance' => $price->number((float) $raw)]);
         }
 
         $choices = $this->choices($field, $options);

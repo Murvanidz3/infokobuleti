@@ -283,6 +283,8 @@ return [
             'lng' => 'Метка на карте',
             'photos' => 'Фото',
             'price' => 'Цена',
+            'price_per_night' => 'Цена за ночь',
+            'price_per_month' => 'Цена в месяц',
             'price_period' => 'Период цены',
             'currency' => 'Валюта',
             'negotiable' => 'Цена договорная',

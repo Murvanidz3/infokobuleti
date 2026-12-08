@@ -283,6 +283,8 @@ return [
             'lng' => 'Map pin',
             'photos' => 'Photos',
             'price' => 'Price',
+            'price_per_night' => 'Price per night',
+            'price_per_month' => 'Price per month',
             'price_period' => 'Price period',
             'currency' => 'Currency',
             'negotiable' => 'Price negotiable',

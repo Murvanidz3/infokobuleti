@@ -6,8 +6,15 @@
 
 <div class="flex flex-col gap-7">
     @if ($type === 'property' || $type === 'classified')
+        @php
+            $priceLabel = match (true) {
+                $type === 'property' && ($form['deal'] ?? '') === 'daily_rent' => __('account.wizard.fields.price_per_night'),
+                $type === 'property' && ($form['deal'] ?? '') === 'rent' => __('account.wizard.fields.price_per_month'),
+                default => __('account.wizard.fields.price'),
+            };
+        @endphp
         <section class="grid gap-4 md:grid-cols-[1fr_auto]">
-            <x-form.field :label="__('account.wizard.fields.price').($type === 'property' && ($form['deal'] ?? '') === 'rent' ? ' ('.__('listing.per_month').')' : '').($type === 'property' && ($form['deal'] ?? '') === 'daily_rent' ? ' ('.__('listing.per_night').')' : '')" for="wizard-price" :error="$errors->first('form.price')"
+            <x-form.field :label="$priceLabel" for="wizard-price" :error="$errors->first('form.price')"
                           :hint="$type === 'classified' ? __('account.wizard.hints.price_empty') : null" :optional="$type === 'classified'">
                 <input id="wizard-price" type="number" inputmode="decimal" min="0" wire:model.blur="form.price" class="{{ $control }} {{ $border('form.price') }}">
             </x-form.field>
@@ -23,6 +30,11 @@
                     <div class="md:col-span-2">
                         <span class="text-[13.5px] font-semibold text-navy">{{ __('account.wizard.fields.price_period') }}</span>
                         <x-account.choice-pills class="mt-2" model="form.price_period" :options="$options['pricePeriods']" :label="__('account.wizard.fields.price_period')" :live="false" />
+                        @error('form.price_period')
+                            <p id="wizard-price-period-error" role="alert" x-data x-init="$nextTick(() => $el.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }))" class="mt-2 flex items-center gap-1.5 text-[13px] font-medium text-coral-pressed">
+                                <x-icon name="alert" :size="15" />{{ $message }}
+                            </p>
+                        @enderror
                     </div>
                 @endif
             @endif
