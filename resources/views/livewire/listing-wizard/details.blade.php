@@ -7,11 +7,11 @@
 <div class="flex flex-col gap-7">
     <section class="flex flex-col gap-5" x-data="{ translations: @js($translations), tab: 'en' }">
         <x-form.field :label="__('account.wizard.fields.title')" for="wizard-title" :error="$errors->first('form.title.ka')" :hint="__('account.wizard.hints.title')">
-            <input id="wizard-title" type="text" wire:model="form.title.ka" maxlength="120" class="{{ $control }} {{ $border('form.title.ka') }}" placeholder="{{ __('account.wizard.placeholders.title_'.$type) }}">
+            <input id="wizard-title" type="text" wire:model.live.debounce.500ms="form.title.ka" maxlength="120" class="{{ $control }} {{ $border('form.title.ka') }}" placeholder="{{ __('account.wizard.placeholders.title_'.$type) }}">
         </x-form.field>
 
         <x-form.field :label="__('account.wizard.fields.description')" for="wizard-description" :error="$errors->first('form.description.ka')" :hint="__('account.wizard.hints.description')">
-            <textarea id="wizard-description" wire:model="form.description.ka" rows="6" maxlength="5000" class="{{ str_replace('min-h-12', 'min-h-36 py-3', $control) }} {{ $border('form.description.ka') }}" placeholder="{{ __('account.wizard.placeholders.description') }}"></textarea>
+            <textarea id="wizard-description" wire:model.live.debounce.500ms="form.description.ka" rows="6" maxlength="5000" class="{{ str_replace('min-h-12', 'min-h-36 py-3', $control) }} {{ $border('form.description.ka') }}" placeholder="{{ __('account.wizard.placeholders.description') }}"></textarea>
         </x-form.field>
 
         <div>
@@ -28,10 +28,10 @@
                 @foreach (['en', 'ru'] as $code)
                     <div x-show="tab === '{{ $code }}'" @if ($code !== 'en') x-cloak @endif class="mt-4 flex flex-col gap-4">
                         <x-form.field :label="__('account.wizard.fields.title').' ('.strtoupper($code).')'" for="wizard-title-{{ $code }}" :error="$errors->first('form.title.'.$code)" optional>
-                            <input id="wizard-title-{{ $code }}" type="text" wire:model="form.title.{{ $code }}" maxlength="120" class="{{ $control }} {{ $border('form.title.'.$code) }}">
+                            <input id="wizard-title-{{ $code }}" type="text" wire:model.live.debounce.500ms="form.title.{{ $code }}" maxlength="120" class="{{ $control }} {{ $border('form.title.'.$code) }}">
                         </x-form.field>
                         <x-form.field :label="__('account.wizard.fields.description').' ('.strtoupper($code).')'" for="wizard-description-{{ $code }}" :error="$errors->first('form.description.'.$code)" optional>
-                            <textarea id="wizard-description-{{ $code }}" wire:model="form.description.{{ $code }}" rows="4" maxlength="5000" class="{{ str_replace('min-h-12', 'min-h-28 py-3', $control) }} {{ $border('form.description.'.$code) }}"></textarea>
+                            <textarea id="wizard-description-{{ $code }}" wire:model.live.debounce.500ms="form.description.{{ $code }}" rows="4" maxlength="5000" class="{{ str_replace('min-h-12', 'min-h-28 py-3', $control) }} {{ $border('form.description.'.$code) }}"></textarea>
                         </x-form.field>
                     </div>
                 @endforeach

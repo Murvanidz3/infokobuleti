@@ -45,11 +45,7 @@ class CardPresenter
     {
         $currency = $this->currency($property->currency);
         $amount = (float) $property->price;
-        $suffix = match ($property->deal) {
-            PropertyDeal::Rent => ' '.__('listing.per_month'),
-            PropertyDeal::DailyRent => ' '.__('listing.per_night'),
-            default => '',
-        };
+        $suffix = self::propertyDealSuffix($property->deal);
         $converted = null;
 
         if ($currency !== 'GEL' && $property->price_gel !== null) {
@@ -148,6 +144,21 @@ class CardPresenter
             'pin' => $classified->price !== null ? $this->price->compact((float) $classified->price, $this->currency($classified->currency)) : null,
             'promotion' => $this->promotion($classified),
         ];
+    }
+
+    /**
+     * Period after a property price, including the leading space the card uses.
+     * Rent is per month and a daily stay is per night. Sale has none.
+     */
+    public static function propertyDealSuffix(PropertyDeal|string|null $deal): string
+    {
+        $resolved = $deal instanceof PropertyDeal ? $deal : PropertyDeal::tryFrom((string) $deal);
+
+        return match ($resolved) {
+            PropertyDeal::Rent => ' '.__('listing.per_month'),
+            PropertyDeal::DailyRent => ' '.__('listing.per_night'),
+            default => '',
+        };
     }
 
     public function classifiedPrice(Classified $classified): string
