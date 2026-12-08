@@ -99,8 +99,8 @@ class PropertyIndex extends ListingIndex
     protected function sortOptions(): array
     {
         return [
-            'recommended' => __('site.sort.recommended'),
             'newest' => __('site.sort.newest'),
+            'recommended' => __('site.sort.recommended'),
             'price_asc' => __('site.sort.price_asc'),
             'price_desc' => __('site.sort.price_desc'),
             'area_desc' => __('site.sort.area_desc'),
@@ -110,7 +110,7 @@ class PropertyIndex extends ListingIndex
     protected function applySort(Builder $query, string $sort): void
     {
         match ($sort) {
-            'newest' => $query->latest('published_at'),
+            'newest', 'recommended' => $query->orderByPromotion(),
             'price_asc' => $query->orderByRaw('price_gel asc nulls last'),
             'price_desc' => $query->orderByRaw('price_gel desc nulls last'),
             'area_desc' => $query->orderByRaw('area_m2 desc nulls last'),

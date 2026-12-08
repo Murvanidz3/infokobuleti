@@ -150,5 +150,81 @@ it('ignores a removed closest-to-the-sea sort and distance query', function () {
 
     $this->get('/real-estate?sort=sea&distance_to_sea_m=30&sea=100')
         ->assertOk()
-        ->assertSee('Kept flat');
+        ->assertSee('Kept flat')
+        ->assertSeeHtml('value="newest" selected');
 });
+
+it('opens every public list on newest and keeps the other sorts', function (string $url, string $component) {
+    $this->get($url)
+        ->assertOk()
+        ->assertSeeHtml('value="newest" selected')
+        ->assertDontSeeHtml('value="recommended" selected');
+
+    $index = Livewire::test($component);
+
+    expect($index->get('sort'))->toBe('newest')
+        ->and(array_key_first($index->viewData('sortOptions')))->toBe('newest')
+        ->and($index->viewData('sortOptions'))->toHaveKey('recommended');
+})->with([
+    'real estate' => ['/real-estate', PropertyIndex::class],
+    'vacation' => ['/real-estate?rubric=vacation', PropertyIndex::class],
+    'classifieds' => ['/classifieds', ClassifiedIndex::class],
+    'vacancies' => ['/jobs', VacancyIndex::class],
+]);
+
+it('sorts the default list newest first and keeps paid promotions pinned', function () {
+    $same = now()->subDays(2);
+
+    namedProperty('Older plain', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => now()->subDays(8), 'promotion_level' => 0, 'bumped_at' => null, 'price' => 900, 'currency' => 'GEL']);
+    namedProperty('Newer plain', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => now()->subHour(), 'promotion_level' => 0, 'bumped_at' => null, 'price' => 100, 'currency' => 'GEL']);
+    namedProperty('Same earlier id', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => $same, 'promotion_level' => 0, 'bumped_at' => null, 'price' => 400, 'currency' => 'GEL']);
+    namedProperty('Same later id', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => $same, 'promotion_level' => 0, 'bumped_at' => null, 'price' => 400, 'currency' => 'GEL']);
+    namedProperty('Bumped old', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => now()->subDays(12), 'promotion_level' => 0, 'bumped_at' => now()->subHour(), 'price' => 700, 'currency' => 'GEL']);
+    namedProperty('Vip older', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => now()->subDays(30), 'promotion_level' => 1, 'bumped_at' => null, 'price' => 50, 'currency' => 'GEL']);
+
+    $pinnedNewest = ['Vip older', 'Bumped old', 'Newer plain', 'Same later id', 'Same earlier id', 'Older plain'];
+
+    expect(listedTitles(Livewire::test(PropertyIndex::class)))->toBe($pinnedNewest)
+        ->and(listedTitles(Livewire::test(PropertyIndex::class)->set('sort', 'recommended')))->toBe($pinnedNewest)
+        ->and(listedTitles(Livewire::test(PropertyIndex::class)->set('sort', 'price_asc')))->toBe(['Vip older', 'Newer plain', 'Same later id', 'Same earlier id', 'Bumped old', 'Older plain']);
+});
+
+it('uses the same newest default on vacation, classifieds and vacancies', function () {
+    Property::factory()->create(['title' => ['ka' => 'Older stay', 'en' => 'Older stay'], 'deal' => PropertyDeal::DailyRent, 'type' => PropertyType::Apartment, 'vacation_type' => VacationType::Apartment, 'published_at' => now()->subDays(6), 'promotion_level' => 0, 'bumped_at' => null]);
+    Property::factory()->create(['title' => ['ka' => 'Newer stay', 'en' => 'Newer stay'], 'deal' => PropertyDeal::DailyRent, 'type' => PropertyType::Apartment, 'vacation_type' => VacationType::Apartment, 'published_at' => now()->subHour(), 'promotion_level' => 0, 'bumped_at' => null]);
+    Property::factory()->create(['title' => ['ka' => 'Vip stay', 'en' => 'Vip stay'], 'deal' => PropertyDeal::DailyRent, 'type' => PropertyType::Apartment, 'vacation_type' => VacationType::Apartment, 'published_at' => now()->subDays(20), 'promotion_level' => 2, 'bumped_at' => null]);
+
+    Classified::factory()->create(['title' => ['ka' => 'Older ad', 'en' => 'Older ad'], 'published_at' => now()->subDays(6), 'promotion_level' => 0, 'bumped_at' => null]);
+    Classified::factory()->create(['title' => ['ka' => 'Newer ad', 'en' => 'Newer ad'], 'published_at' => now()->subHour(), 'promotion_level' => 0, 'bumped_at' => null]);
+    Classified::factory()->create(['title' => ['ka' => 'Vip ad', 'en' => 'Vip ad'], 'published_at' => now()->subDays(20), 'promotion_level' => 2, 'bumped_at' => null]);
+
+    Vacancy::factory()->create(['title' => ['ka' => 'Older job', 'en' => 'Older job'], 'published_at' => now()->subDays(6), 'promotion_level' => 0, 'bumped_at' => null]);
+    Vacancy::factory()->create(['title' => ['ka' => 'Newer job', 'en' => 'Newer job'], 'published_at' => now()->subHour(), 'promotion_level' => 0, 'bumped_at' => null]);
+    Vacancy::factory()->create(['title' => ['ka' => 'Vip job', 'en' => 'Vip job'], 'published_at' => now()->subDays(20), 'promotion_level' => 2, 'bumped_at' => null]);
+
+    $vacation = Livewire::withQueryParams(['rubric' => 'vacation'])->test(PropertyIndex::class);
+
+    expect($vacation->get('sort'))->toBe('newest')
+        ->and(listedTitles($vacation))->toBe(['Vip stay', 'Newer stay', 'Older stay'])
+        ->and(listedTitles(Livewire::test(ClassifiedIndex::class)))->toBe(['Vip ad', 'Newer ad', 'Older ad'])
+        ->and(listedTitles(Livewire::test(VacancyIndex::class)))->toBe(['Vip job', 'Newer job', 'Older job']);
+});
+
+it('falls back to newest when the sort parameter is not a current option', function () {
+    namedProperty('Newer', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => now()->subHour(), 'promotion_level' => 0, 'bumped_at' => null]);
+    namedProperty('Older', ['deal' => PropertyDeal::Sale, 'type' => PropertyType::Apartment, 'published_at' => now()->subDays(4), 'promotion_level' => 0, 'bumped_at' => null]);
+
+    $index = Livewire::withQueryParams(['sort' => 'sea', 'rubric' => 'vacation'])->test(PropertyIndex::class);
+
+    expect($index->get('sort'))->toBe('newest');
+
+    $sale = Livewire::withQueryParams(['sort' => 'sea'])->test(PropertyIndex::class);
+
+    expect($sale->get('sort'))->toBe('newest')
+        ->and(listedTitles($sale))->toBe(['Newer', 'Older']);
+});
+
+function listedTitles(mixed $component): array
+{
+    return collect($component->viewData('items'))->pluck('title')->values()->all();
+}

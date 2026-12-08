@@ -2,6 +2,7 @@
     'total',
     'chips' => [],
     'sortOptions' => [],
+    'sort' => 'newest',
     'views' => ['grid', 'list', 'map'],
     'view' => 'grid',
     'paginator',
@@ -37,7 +38,7 @@
                 <span class="sr-only">{{ __('site.list.sort') }}</span>
                 <select wire:model.live="sort" class="block min-h-11 w-full cursor-pointer truncate appearance-none rounded-button border border-line bg-white pr-10 pl-4 text-[14.5px] font-semibold text-navy hover:border-line-strong">
                     @foreach ($sortOptions as $value => $text)
-                        <option value="{{ $value }}">{{ $text }}</option>
+                        <option value="{{ $value }}" @selected($sort === $value)>{{ $text }}</option>
                     @endforeach
                 </select>
                 <x-icon name="chevron-down" :size="16" class="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-secondary" />

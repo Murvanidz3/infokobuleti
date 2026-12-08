@@ -75,8 +75,8 @@ class VacancyIndex extends ListingIndex
     protected function sortOptions(): array
     {
         return [
-            'recommended' => __('site.sort.recommended'),
             'newest' => __('site.sort.newest'),
+            'recommended' => __('site.sort.recommended'),
             'salary_desc' => __('site.sort.salary_desc'),
         ];
     }
@@ -84,7 +84,7 @@ class VacancyIndex extends ListingIndex
     protected function applySort(Builder $query, string $sort): void
     {
         match ($sort) {
-            'newest' => $query->latest('published_at'),
+            'newest', 'recommended' => $query->orderByPromotion(),
             'salary_desc' => $query->orderByRaw('coalesce(salary_max, salary_min) desc nulls last'),
             default => $query->orderByPromotion(),
         };
