@@ -40,7 +40,7 @@ class ClassifiedController extends Controller
                 'boolean' => $value ? __('site.filters.yes') : __('site.filters.no'),
                 'select' => $choices[$value] ?? (string) $value,
                 'multiselect' => implode(', ', array_map(fn ($item): string => (string) ($choices[$item] ?? $item), (array) $value)),
-                default => AttributeValue::text($value, $field['unit'] ?? null),
+                default => AttributeValue::text($value, $field['unit'] ?? null, $field['key']),
             };
 
             $attributes[] = ['icon' => 'tag', 'label' => $field['label'][app()->getLocale()] ?? $field['label']['ka'] ?? $field['key'], 'value' => $text];
