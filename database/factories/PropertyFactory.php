@@ -46,7 +46,6 @@ class PropertyFactory extends Factory
             'deal' => $deal,
             'type' => $type,
             'listed_by' => fake()->randomElement(ListedBy::cases()),
-            'distance_to_sea_m' => fake()->numberBetween(30, 1500),
             'contact_name' => Kobuleti::firstName(),
             'contact_phone' => Kobuleti::phone(),
             ...$this->shape($type, $deal),

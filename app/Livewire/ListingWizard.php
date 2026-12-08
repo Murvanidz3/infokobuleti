@@ -40,7 +40,6 @@ use App\Services\Media\ImageSanitizer;
 use App\Services\PriceFormatter;
 use App\Support\AttributeSchema;
 use App\Support\AttributeValue;
-use App\Support\Geo\SeaDistance;
 use App\Support\Listings\CardPresenter;
 use App\Support\Listings\ListingForm;
 use Illuminate\Contracts\View\View;
@@ -447,7 +446,6 @@ class ListingWizard extends Component
             'remaining' => $this->editType === null ? $limits->remaining($user) : null,
             'options' => $this->type !== '' ? $this->options() : [],
             'schemaFields' => $this->type === 'classified' ? $this->schemaFields() : [],
-            'sea' => SeaDistance::meters(is_numeric($this->form['lat'] ?? null) ? (float) $this->form['lat'] : null, is_numeric($this->form['lng'] ?? null) ? (float) $this->form['lng'] : null),
             'summary' => ListingForm::STEPS[$this->step - 1] === 'preview' ? $this->summary($price) : [],
             'priceInsight' => $this->type === 'property' && ListingForm::STEPS[$this->step - 1] === 'price'
                 ? app(PriceInsight::class)->estimate($this->form['deal'] ?? null, $this->form['property_type'] ?? null, $this->form['price'] ?? null, $this->form['currency'] ?? null, $this->form['area_m2'] ?? null, $this->form['location_id'] ?? null)

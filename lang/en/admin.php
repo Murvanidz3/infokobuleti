@@ -376,7 +376,6 @@ return [
         'lng' => 'Longitude',
         'type' => 'Type',
         'stars' => 'Stars',
-        'distance_to_sea_m' => 'To the sea',
         'rooms_count' => 'Rooms',
         'check_in_from' => 'Check-in from',
         'check_out_until' => 'Check-out until',

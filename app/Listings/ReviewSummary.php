@@ -72,10 +72,6 @@ final class ReviewSummary
             return __('listing.area', ['value' => $price->number((float) $raw)]);
         }
 
-        if ($field->name === 'distance_to_sea_m' && is_numeric($raw)) {
-            return __('listing.distance_m', ['distance' => $price->number((float) $raw)]);
-        }
-
         $choices = $this->choices($field, $options);
 
         return match ($field->type) {

@@ -104,7 +104,6 @@ class PropertyIndex extends ListingIndex
             'price_asc' => __('site.sort.price_asc'),
             'price_desc' => __('site.sort.price_desc'),
             'area_desc' => __('site.sort.area_desc'),
-            'sea' => __('site.sort.sea'),
         ];
     }
 
@@ -115,7 +114,6 @@ class PropertyIndex extends ListingIndex
             'price_asc' => $query->orderByRaw('price_gel asc nulls last'),
             'price_desc' => $query->orderByRaw('price_gel desc nulls last'),
             'area_desc' => $query->orderByRaw('area_m2 desc nulls last'),
-            'sea' => $query->orderByRaw('distance_to_sea_m asc nulls last'),
             default => $query->orderByPromotion(),
         };
     }

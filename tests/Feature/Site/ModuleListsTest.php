@@ -144,3 +144,11 @@ it('never lists hidden or expired items in any module', function () {
         ->and(titles(Livewire::test(ClassifiedIndex::class)))->toBe(['Live item'])
         ->and(titles(Livewire::test(VacancyIndex::class)))->toBe(['Live job']);
 });
+
+it('ignores a removed closest-to-the-sea sort and distance query', function () {
+    namedProperty('Kept flat');
+
+    $this->get('/real-estate?sort=sea&distance_to_sea_m=30&sea=100')
+        ->assertOk()
+        ->assertSee('Kept flat');
+});

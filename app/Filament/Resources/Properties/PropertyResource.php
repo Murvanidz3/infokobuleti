@@ -85,8 +85,6 @@ class PropertyResource extends ListingResource
                     TextInput::make('bathrooms')->numeric()->minValue(0)->visible(fn (callable $get): bool => $get('type') !== PropertyType::Land->value),
                     TextInput::make('floor')->numeric()->visible(fn (callable $get): bool => $get('type') !== PropertyType::Land->value),
                     TextInput::make('total_floors')->numeric()->minValue(0)->visible(fn (callable $get): bool => $get('type') !== PropertyType::Land->value),
-                    TextInput::make('distance_to_sea_m')->numeric()->minValue(0)->suffix(__('units.m'))->live(onBlur: true)
-                        ->helperText(fn (mixed $state): ?string => filled($state) ? Units::distance((int) $state) : null),
                     Select::make('condition')->options(PropertyCondition::class),
                     Select::make('building_status')->options(BuildingStatus::class),
                     Select::make('listed_by')->options(ListedBy::class)->default(ListedBy::Owner->value)->required(),
@@ -120,7 +118,6 @@ class PropertyResource extends ListingResource
             TextColumn::make('type')->badge()->color('gray')->toggleable(),
             TextColumn::make('price')->formatStateUsing(fn ($state, Property $record): string => number_format((float) $state, 0, '.', ' ').' '.$record->currency->value)->sortable(),
             TextColumn::make('area_m2')->formatStateUsing(fn ($state): string => $state === null || $state === '' ? '—' : Units::area((float) $state))->sortable()->toggleable(),
-            TextColumn::make('distance_to_sea_m')->formatStateUsing(fn ($state): string => filled($state) ? (string) Units::distance((int) $state) : '—')->toggleable(),
             TextColumn::make('rooms')->sortable()->toggleable(),
         ], [
             SelectFilter::make('deal')->options(PropertyDeal::class),
@@ -139,7 +136,6 @@ class PropertyResource extends ListingResource
                     TextEntry::make('price')->formatStateUsing(fn ($state, Property $record): string => number_format((float) $state, 0, '.', ' ').' '.$record->currency->value),
                     TextEntry::make('price_per_m2')->placeholder('—'),
                     TextEntry::make('area_m2')->formatStateUsing(fn ($state): string => filled($state) ? (string) Units::area((float) $state) : '—'),
-                    TextEntry::make('distance_to_sea_m')->formatStateUsing(fn ($state): string => filled($state) ? (string) Units::distance((int) $state) : '—'),
                     TextEntry::make('rooms')->placeholder('—'),
                     TextEntry::make('user.name')->label(__('admin.fields.owner')),
                     TextEntry::make('contact_phone')->placeholder('—'),

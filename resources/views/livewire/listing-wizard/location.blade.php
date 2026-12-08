@@ -1,4 +1,4 @@
-{{-- Step 3: area, street address and a pin on the map (distance to the sea is calculated from it). --}}
+{{-- Step 3: area, street address and a pin on the map. --}}
 @php($pinRequired = \App\Support\Listings\ListingForm::requiresPin($type))
 
 <div class="flex flex-col gap-6">
@@ -17,9 +17,6 @@
                 {{ __('account.wizard.location.pin') }}
                 @unless ($pinRequired)<span class="text-xs font-medium text-secondary">({{ __('components.optional') }})</span>@endunless
             </h2>
-            @if ($sea !== null && $type === 'property')
-                <p class="inline-flex items-center gap-1.5 text-[14px] font-semibold text-navy"><x-icon name="waves" :size="17" class="text-secondary" />{{ __('account.wizard.location.sea', ['distance' => number_format($sea, 0, '.', ' ')]) }}</p>
-            @endif
         </div>
 
         {{-- Address search (OpenStreetMap) --}}

@@ -2,7 +2,6 @@
 
 // DRAFT translation: pending review by a native speaker.
 return [
-    'to_sea' => ':distance m to the sea',
     'per_night' => '/ night',
     'per_month' => '/ month',
     'per_day' => '/ day',
@@ -13,8 +12,6 @@ return [
     'area' => ':value m²',
     'yard' => ':value m² yard',
     'land_area' => ':value m² land area',
-    'distance_km' => ':distance km',
-    'distance_m' => ':distance m',
     'per_hour' => '/ hour',
     'per_week' => '/ week',
     'per_fixed' => '/ fixed',

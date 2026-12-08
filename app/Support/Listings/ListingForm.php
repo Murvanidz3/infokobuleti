@@ -74,7 +74,7 @@ final class ListingForm
                 'vacation_type' => '', 'area_m2' => '', 'land_area_m2' => '', 'rooms' => '', 'bedrooms' => '',
                 'bathrooms' => '', 'floor' => '', 'total_floors' => '', 'condition' => '', 'building_status' => '',
                 'cadastral_code' => '', 'listed_by' => ListedBy::Owner->value, 'features' => [],
-                'purpose' => '', 'utilities' => [], 'guests' => '', 'distance_to_sea_m' => '',
+                'purpose' => '', 'utilities' => [], 'guests' => '',
                 'check_in' => '14:00', 'check_out' => '12:00', 'stars' => '', 'rooms_count' => '', 'website' => '',
                 'price' => '', 'currency' => Currency::USD->value,
             ],
@@ -410,7 +410,6 @@ final class ListingForm
             'purpose' => $value('purpose'),
             'utilities' => array_values($listing->utilities ?? []),
             'guests' => $value('guests'),
-            'distance_to_sea_m' => $vacation ? $value('distance_to_sea_m') : '',
             'check_in' => $clock('check_in'),
             'check_out' => $clock('check_out'),
             'stars' => $value('stars'),
@@ -430,7 +429,7 @@ final class ListingForm
      */
     public static function normalize(string $type, array $form): array
     {
-        unset($form['_listing_id']);
+        unset($form['_listing_id'], $form['distance_to_sea_m']);
 
         if ($type !== 'property') {
             return $form;
@@ -489,9 +488,6 @@ final class ListingForm
             (array) $keep('utilities', $form['utilities'] ?? []),
             fn (mixed $item): bool => is_string($item) && $item !== '',
         ));
-        // Only an entered distance is stored. A non-vacation edit therefore clears a previously
-        // computed value; the field is not on that form.
-        $enteredDistance = self::int($keep('distance_to_sea_m', $form['distance_to_sea_m'] ?? null));
 
         return [
             'deal' => $vacation ? PropertyDeal::DailyRent->value : (string) $form['deal'],
@@ -514,7 +510,6 @@ final class ListingForm
                 ? ((string) ($form['listed_by'] ?: ListedBy::Owner->value))
                 : ListedBy::Owner->value,
             'guests' => self::int($keep('guests', $form['guests'] ?? null)),
-            'distance_to_sea_m' => $enteredDistance,
             'check_in' => self::nullable($keep('check_in', $form['check_in'] ?? null)),
             'check_out' => self::nullable($keep('check_out', $form['check_out'] ?? null)),
             'stars' => self::int($keep('stars', $form['stars'] ?? null)),

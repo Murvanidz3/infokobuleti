@@ -283,21 +283,6 @@ final class SharedFields
         return self::wholeNumber('guests', 1, 100);
     }
 
-    /**
-     * Metres to the sea. The column is the existing distance_to_sea_m.
-     */
-    public static function distanceToSea(): Field
-    {
-        return new Field(
-            name: 'distance_to_sea_m',
-            type: FieldType::Integer,
-            required: false,
-            rules: fn (array $form): array => [
-                'distance_to_sea_m' => ['nullable', 'integer', 'between:0,100000'],
-            ],
-        );
-    }
-
     public static function checkIn(): Field
     {
         return self::clock('check_in');

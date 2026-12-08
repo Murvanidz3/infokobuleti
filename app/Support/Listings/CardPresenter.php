@@ -86,12 +86,6 @@ class CardPresenter
             if ($property->guests) {
                 $features[] = ['icon' => 'users', 'text' => trans_choice('site.filters.guests_count', (int) $property->guests, ['count' => $property->guests])];
             }
-
-            $sea = $this->sea($property->distance_to_sea_m);
-
-            if ($sea !== null) {
-                $features[] = ['icon' => 'waves', 'text' => $sea];
-            }
         }
 
         if ($property->area_m2 !== null) {
@@ -335,35 +329,6 @@ class CardPresenter
         $url = $profile->getFirstMediaUrl('logo');
 
         return $url !== '' ? $url : null;
-    }
-
-    public function sea(mixed $meters): ?string
-    {
-        if ($meters === null) {
-            return null;
-        }
-
-        $meters = (int) $meters;
-
-        return $meters >= 1000
-            ? __('site.to_sea_km', ['distance' => $this->price->number(round($meters / 1000, 1))])
-            : __('listing.to_sea', ['distance' => $this->price->number($meters)]);
-    }
-
-    /**
-     * Distance only ("2 km", "80 m"). The fact label already says "to the sea".
-     */
-    public function seaDistance(mixed $meters): ?string
-    {
-        if ($meters === null) {
-            return null;
-        }
-
-        $meters = (int) $meters;
-
-        return $meters >= 1000
-            ? __('listing.distance_km', ['distance' => $this->price->number(round($meters / 1000, 1))])
-            : __('listing.distance_m', ['distance' => $this->price->number($meters)]);
     }
 
     public function excerpt(mixed $text, int $length = 160): ?string

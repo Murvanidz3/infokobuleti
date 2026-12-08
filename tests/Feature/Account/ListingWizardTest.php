@@ -365,7 +365,7 @@ it('creates a vacancy linked to the business profile', function () {
 });
 
 it('edits a published listing without touching it until submit', function () {
-    $property = Property::factory()->published()->for($this->user)->type(PropertyType::Apartment, PropertyDeal::Sale)->create(['title' => ['ka' => 'ძველი სათაური', 'en' => 'Old title'], 'location_id' => $this->location->id, 'lat' => 41.82, 'lng' => 41.78]);
+    $property = Property::factory()->published()->for($this->user)->type(PropertyType::Apartment, PropertyDeal::Sale)->create(['title' => ['ka' => 'ძველი სათაური', 'en' => 'Old title'], 'location_id' => $this->location->id, 'lat' => 41.82, 'lng' => 41.78, 'distance_to_sea_m' => 80]);
     $property->addMedia(jpeg())->toMediaCollection('gallery');
 
     $this->actingAs($this->user)->get("/account/listings/property/{$property->id}/edit")->assertOk();
@@ -384,6 +384,7 @@ it('edits a published listing without touching it until submit', function () {
         ->status->toBe(ListingStatus::Pending)
         ->and($property->fresh()->getTranslation('title', 'ka'))->toBe('ახალი სათაური ზღვის ხედით')
         ->and($property->fresh()->getTranslation('title', 'en'))->toBe('Old title')
+        ->and($property->fresh()->distance_to_sea_m)->toBe(80)
         ->and($property->fresh()->getMedia('gallery'))->toHaveCount(1);
 });
 

@@ -51,7 +51,6 @@ class PropertySeeder extends Seeder
             for ($i = 0; $i < $count; $i++, $position++) {
                 $agency = fake()->boolean(50) ? $agencies->random() : null;
                 $location = fake()->randomElement(self::LOCATIONS[$type]);
-                $inTown = in_array($location, self::TOWN_LOCATIONS, true);
 
                 $property = $this->withDemoStatus(Property::factory(), $position, self::STATUSES)
                     ->type(PropertyType::from($type), PropertyDeal::from($deal))
@@ -60,7 +59,6 @@ class PropertySeeder extends Seeder
                         'business_profile_id' => $agency?->id,
                         'listed_by' => $agency ? ListedBy::Agency : ListedBy::Owner,
                         ...$this->placeAt($location),
-                        'distance_to_sea_m' => $inTown ? fake()->numberBetween(5, 120) * 10 : fake()->numberBetween(8, 50) * 100,
                         'contact_name' => Kobuleti::firstName(),
                         'contact_phone' => $agency->phone ?? Kobuleti::phone(),
                     ]);

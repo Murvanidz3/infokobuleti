@@ -104,7 +104,6 @@ it('lists check-in, check-out and amenities for a guesthouse and hides hotel-onl
         ->set('form.description.ka', 'დეტალური აღწერა, რომელიც აკმაყოფილებს მინიმალურ სიგრძეს.')
         ->set('form.guests', '4')
         ->set('form.bedrooms', '2')
-        ->set('form.distance_to_sea_m', '80')
         ->set('form.check_in', '15:00')
         ->set('form.check_out', '11:00')
         ->set('form.stars', '4')
@@ -117,7 +116,6 @@ it('lists check-in, check-out and amenities for a guesthouse and hides hotel-onl
         __('account.wizard.fields.vacation_type'),
         __('account.wizard.fields.guests'),
         __('account.wizard.fields.bedrooms'),
-        __('account.wizard.fields.distance_to_sea_m'),
         __('account.wizard.fields.check_in'),
         __('account.wizard.fields.check_out'),
         __('account.wizard.fields.rooms_count'),
@@ -131,7 +129,6 @@ it('lists check-in, check-out and amenities for a guesthouse and hides hotel-onl
     ])
         ->and(summaryValue($wizard, __('account.wizard.fields.vacation_type')))->toBe(VacationType::Guesthouse->getLabel())
         ->and(summaryValue($wizard, __('account.wizard.fields.guests')))->toBe('4')
-        ->and(summaryValue($wizard, __('account.wizard.fields.distance_to_sea_m')))->toBe(__('listing.distance_m', ['distance' => '80']))
         ->and(summaryValue($wizard, __('account.wizard.fields.price')))->toBe(app(PriceFormatter::class)->format(150, 'GEL').' '.__('listing.per_night'))
         ->and(summaryValue($wizard, __('account.wizard.fields.check_in')))->toBe('15:00')
         ->and(summaryValue($wizard, __('account.wizard.fields.check_out')))->toBe('11:00')

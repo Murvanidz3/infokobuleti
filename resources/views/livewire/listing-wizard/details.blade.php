@@ -51,7 +51,6 @@
                 $number('floor', __('account.wizard.fields.floor'), ['min' => -3, 'max' => 100]),
                 $number('total_floors', __('account.wizard.fields.total_floors'), ['min' => 1, 'max' => 100]),
                 $number('guests', __('account.wizard.fields.guests'), ['min' => 1, 'max' => 100]),
-                $number('distance_to_sea_m', __('account.wizard.fields.distance_to_sea_m'), ['min' => 0, 'max' => 100000]),
                 $number('rooms_count', __('account.wizard.fields.rooms_count'), ['min' => 1, 'max' => 1000]),
             ],
             default => [],

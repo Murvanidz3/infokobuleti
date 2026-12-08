@@ -173,7 +173,7 @@ it('creates each vacation type as a daily-rent stay', function (string $vacation
         ->and($property->vacation_type)->toBe(VacationType::from($vacationType))
         ->and($property->guests)->toBe(6)
         ->and($property->bedrooms)->toBe(2)
-        ->and($property->distance_to_sea_m)->toBe(120)
+        ->and($property->distance_to_sea_m)->toBeNull()
         ->and($property->rooms)->toBeNull()
         ->and($property->stars)->toBe($vacationType === 'hotel' ? 4 : null)
         ->and($property->rooms_count)->toBe($keepsRooms ? 8 : null)

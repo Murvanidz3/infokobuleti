@@ -376,7 +376,6 @@ return [
         'lng' => 'Долгота',
         'type' => 'Тип',
         'stars' => 'Звёзды',
-        'distance_to_sea_m' => 'До моря',
         'rooms_count' => 'Номера',
         'check_in_from' => 'Заезд с',
         'check_out_until' => 'Выезд до',
