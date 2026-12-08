@@ -7,6 +7,7 @@ use App\Models\User;
 use Database\Factories\Concerns\ListingStates;
 use Database\Factories\Support\Kobuleti;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Carbon;
 
 /**
  * @extends Factory<Event>
@@ -35,7 +36,8 @@ class EventFactory extends Factory
             'address' => Kobuleti::address(),
             ...Kobuleti::coordinates(),
             'starts_at' => $startsAt,
-            'ends_at' => $startsAt->copy()->addHours(3),
+            // Resolved after state overrides, so a caller that sets only starts_at cannot leave ends_at behind it.
+            'ends_at' => fn (array $attributes): Carbon => Carbon::parse($attributes['starts_at'])->addHours(3),
             'is_free' => true,
         ];
     }

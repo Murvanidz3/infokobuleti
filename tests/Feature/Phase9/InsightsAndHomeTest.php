@@ -86,6 +86,8 @@ it('orders the homepage by season, with the admin override', function () {
 it('shows upcoming events on the seasonal homepage', function () {
     $event = Event::factory()->published()->create(['starts_at' => now()->addDays(3)]);
 
+    expect($event->ends_at?->format('Y-m-d H:i:s'))->toBe($event->starts_at->copy()->addHours(3)->format('Y-m-d H:i:s'));
+
     $this->get('/')->assertOk()->assertSee(__('home.events.title'))->assertSee($event->getTranslation('title', 'ka'));
 });
 
