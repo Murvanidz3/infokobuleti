@@ -60,6 +60,7 @@ use Minishlink\WebPush\WebPush;
 use Spatie\Backup\Events\BackupHasFailed;
 use Spatie\Backup\Events\CleanupHasFailed;
 use Spatie\Backup\Events\UnhealthyBackupWasFound;
+use Spatie\MediaLibrary\MediaCollections\Models\Media as LibraryMedia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -205,6 +206,20 @@ class AppServiceProvider extends ServiceProvider
             $model::saved(fn () => PublicCache::bump());
             $model::deleted(fn () => PublicCache::bump());
         }
+
+        // A gallery reorder writes order_column after the listing save, and a photo-only save
+        // does not touch the listing at all. The page cached before that write would keep the
+        // old photo order until the next unrelated bump.
+        LibraryMedia::saved(function (LibraryMedia $media): void {
+            if ($media->collection_name === 'gallery') {
+                PublicCache::bump();
+            }
+        });
+        LibraryMedia::deleted(function (LibraryMedia $media): void {
+            if ($media->collection_name === 'gallery') {
+                PublicCache::bump();
+            }
+        });
 
         RateLimiter::for('phone-reveal', fn (Request $request) => [
             Limit::perMinute(10)->by('reveal:'.($request->user()?->getAuthIdentifier() ?? $request->ip())),

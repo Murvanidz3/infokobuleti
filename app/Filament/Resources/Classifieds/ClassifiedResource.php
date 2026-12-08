@@ -59,7 +59,10 @@ class ClassifiedResource extends ListingResource
                     Select::make('condition')->options(ItemCondition::class),
                     TextInput::make('contact_name')->maxLength(120),
                     TextInput::make('contact_phone')->tel(),
-                    KeyValue::make('attribute_values')->columnSpanFull(),
+                    KeyValue::make('attribute_values')
+                        ->formatStateUsing(fn (mixed $state): mixed => is_array($state) ? AttributeValue::present($state) : $state)
+                        ->dehydrateStateUsing(fn (mixed $state): mixed => is_array($state) ? AttributeValue::store($state) : $state)
+                        ->columnSpanFull(),
                 ])
                 ->columns(4),
             ListingAdmin::ownerSection(),
@@ -148,7 +151,7 @@ class ClassifiedResource extends ListingResource
                 fn (mixed $item): string => (string) ($choices[$item] ?? $item),
                 (array) $value,
             )),
-            'number' => AttributeValue::text($value, isset($field['unit']) ? (string) $field['unit'] : null),
+            'number' => AttributeValue::text($value, isset($field['unit']) ? (string) $field['unit'] : null, isset($field['key']) ? (string) $field['key'] : null),
             default => (string) $value,
         };
     }

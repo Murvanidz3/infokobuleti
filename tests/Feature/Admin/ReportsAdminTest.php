@@ -36,6 +36,32 @@ it('changes a report status and writes the activity log', function () {
         ->and(Activity::query()->where('subject_type', 'report')->where('subject_id', $report->id)->exists())->toBeTrue();
 });
 
+it('reopens a resolved report and logs the activity', function () {
+    $report = Report::factory()->create();
+    $report->forceFill([
+        'status' => ReportStatus::Resolved,
+        'resolution_note' => 'Done',
+        'handled_by' => $this->admin->id,
+        'handled_at' => now()->subDay(),
+    ])->save();
+
+    Livewire::test(ManageReports::class)
+        ->removeTableFilters()
+        ->callAction(TestAction::make('handle')->table($report), [
+            'status' => ReportStatus::Open->value,
+            'resolution_note' => 'Reopened',
+        ])
+        ->assertHasNoActionErrors();
+
+    $report->refresh();
+
+    expect($report->status)->toBe(ReportStatus::Open)
+        ->and($report->resolution_note)->toBe('Reopened')
+        ->and($report->handled_by)->toBeNull()
+        ->and($report->handled_at)->toBeNull()
+        ->and(Activity::query()->where('subject_type', 'report')->where('subject_id', $report->id)->where('event', 'updated')->exists())->toBeTrue();
+});
+
 it('links the reported listing to the admin editor and the public page', function () {
     $property = Property::factory()->published()->create();
     $report = Report::factory()->create([

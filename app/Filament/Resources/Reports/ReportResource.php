@@ -127,21 +127,23 @@ class ReportResource extends Resource
                     ->label(__('admin.reports.handle'))
                     ->icon(Heroicon::OutlinedCheck)
                     ->color('primary')
-                    ->visible(fn (Report $record): bool => $record->status === ReportStatus::Open)
+                    ->fillForm(fn (Report $record): array => [
+                        'status' => $record->status->value,
+                        'resolution_note' => $record->resolution_note,
+                    ])
                     ->schema([
-                        Select::make('status')->label(__('admin.fields.status'))->options([
-                            ReportStatus::Resolved->value => ReportStatus::Resolved->label(),
-                            ReportStatus::Dismissed->value => ReportStatus::Dismissed->label(),
-                        ])->required(),
+                        Select::make('status')->label(__('admin.fields.status'))->options(ReportStatus::class)->required(),
                         Textarea::make('resolution_note')->rows(3),
                     ])
                     ->action(function (Report $record, array $data): void {
-                        DB::transaction(function () use ($record, $data): void {
+                        $status = $data['status'] instanceof ReportStatus ? $data['status'] : ReportStatus::from((string) $data['status']);
+
+                        DB::transaction(function () use ($record, $data, $status): void {
                             $record->forceFill([
-                                'status' => $data['status'],
+                                'status' => $status,
                                 'resolution_note' => $data['resolution_note'] ?? null,
-                                'handled_by' => auth()->id(),
-                                'handled_at' => now(),
+                                'handled_by' => $status === ReportStatus::Open ? null : auth()->id(),
+                                'handled_at' => $status === ReportStatus::Open ? null : now(),
                             ])->save();
                         });
 
