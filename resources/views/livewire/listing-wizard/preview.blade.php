@@ -14,12 +14,20 @@
     @endif
 
     @if ($photos !== [])
-        <div class="grid grid-cols-4 gap-2 md:grid-cols-[2fr_1fr_1fr] md:grid-rows-2">
-            @foreach (array_slice($photos, 0, 5) as $index => $photo)
-                <div @class(['relative overflow-hidden rounded-tile bg-surface-alt', 'col-span-4 aspect-4/3 md:col-span-1 md:row-span-2 md:aspect-auto' => $index === 0, 'aspect-square max-md:hidden md:aspect-auto' => $index > 2, 'aspect-square md:aspect-auto' => $index > 0 && $index <= 2])>
-                    <img src="{{ $photo['url'] }}" alt="" class="absolute inset-0 size-full object-cover">
+        @php($shown = array_slice($photos, 0, 5))
+        <div class="flex flex-col gap-2">
+            <div class="relative aspect-3/2 overflow-hidden rounded-tile bg-surface-alt">
+                <img src="{{ $shown[0]['url'] }}" alt="" class="absolute inset-0 size-full object-cover">
+            </div>
+            @if (count($shown) > 1)
+                <div class="grid grid-cols-4 gap-2">
+                    @foreach (array_slice($shown, 1) as $photo)
+                        <div class="relative aspect-3/2 overflow-hidden rounded-tile bg-surface-alt">
+                            <img src="{{ $photo['url'] }}" alt="" class="absolute inset-0 size-full object-cover">
+                        </div>
+                    @endforeach
                 </div>
-            @endforeach
+            @endif
         </div>
     @endif
 
