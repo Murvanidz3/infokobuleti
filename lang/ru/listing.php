@@ -2,7 +2,6 @@
 
 // DRAFT translation: pending review by a native speaker.
 return [
-    'to_sea' => ':distance м до моря',
     'per_night' => '/ ночь',
     'per_month' => '/ мес.',
     'per_day' => '/ сутки',
@@ -13,8 +12,6 @@ return [
     'area' => ':value м²',
     'yard' => 'участок :value м²',
     'land_area' => ':value м² площадь участка',
-    'distance_km' => ':distance км',
-    'distance_m' => ':distance м',
     'per_hour' => '/ час',
     'per_week' => '/ нед.',
     'per_fixed' => '/ фикс.',

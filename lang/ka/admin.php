@@ -376,7 +376,6 @@ return [
         'lng' => 'გრძედი',
         'type' => 'ტიპი',
         'stars' => 'ვარსკვლავები',
-        'distance_to_sea_m' => 'ზღვამდე',
         'rooms_count' => 'ნომრები',
         'check_in_from' => 'შესვლა',
         'check_out_until' => 'გასვლა',

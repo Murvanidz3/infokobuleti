@@ -21,7 +21,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 
-it('does not invent a sea distance and does not repeat the label', function () {
+it('does not show a stored sea distance on the listing or its card', function () {
     $land = Property::factory()->published()->create([
         'type' => PropertyType::Land,
         'deal' => PropertyDeal::Sale,
@@ -37,20 +37,22 @@ it('does not invent a sea distance and does not repeat the label', function () {
         'deal' => PropertyDeal::DailyRent,
         'vacation_type' => VacationType::Apartment,
         'title' => ['ka' => 'ბინა ზღვასთან', 'en' => 'Flat by the sea', 'ru' => 'Квартира у моря'],
+        'description' => ['ka' => 'ნათელი ბინა სტუმრებისთვის.', 'en' => 'A bright flat for guests.', 'ru' => 'Светлая квартира для гостей.'],
         'distance_to_sea_m' => 80,
         'website' => 'https://stay.example',
     ]);
 
+    expect(collect(app(CardPresenter::class)->property($stay)['features'])->pluck('icon'))->not->toContain('waves')
+        ->and(collect(app(CardPresenter::class)->property($land)['features'])->pluck('text')->implode(' '))->not->toContain('ზღვამდე');
+
     $this->get(localized_route('real-estate.show', [$land]))
         ->assertOk()
-        ->assertDontSee(__('site.hotels.to_sea'))
-        ->assertDontSee(__('site.to_sea_km', ['distance' => '2']));
+        ->assertDontSee('ზღვამდე')
+        ->assertDontSee('2 კმ');
 
     $this->get(localized_route('real-estate.show', [$stay]))
         ->assertOk()
-        ->assertSee(__('site.hotels.to_sea'))
-        ->assertSee(__('listing.distance_m', ['distance' => '80']))
-        ->assertDontSee(__('listing.to_sea', ['distance' => '80']))
+        ->assertDontSee('ზღვამდე')
         ->assertSee('https://stay.example');
 });
 

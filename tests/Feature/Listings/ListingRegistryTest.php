@@ -382,7 +382,8 @@ it('treats vacation as daily rent and shows stars and room count only for the st
     expect($rules['type'])->toBe([
         'form.vacation_type' => ['required', $enum.':in:"hotel","guesthouse","apartment","house","hostel"'],
     ])
-        ->and(array_keys($rules['details']))->toContain('form.guests', 'form.bedrooms', 'form.distance_to_sea_m', 'form.check_in', 'form.check_out', 'form.stars', 'form.rooms_count', 'form.features')
+        ->and(array_keys($rules['details']))->toContain('form.guests', 'form.bedrooms', 'form.check_in', 'form.check_out', 'form.stars', 'form.rooms_count', 'form.features')
+        ->and($rules['details'])->not->toHaveKey('form.distance_to_sea_m')
         ->and($rules['details'])->not->toHaveKey('form.rooms')
         ->and($rules['price'])->toHaveKey('form.website')
         ->and($rules['price'])->not->toHaveKey('form.deal')
@@ -582,7 +583,7 @@ function vacationFields(): array
 {
     return propertyShape([
         'type' => ['vacation_type'],
-        'details' => ['title', 'description', 'guests', 'bedrooms', 'distance_to_sea_m', 'check_in', 'check_out', 'stars', 'rooms_count', 'features'],
+        'details' => ['title', 'description', 'guests', 'bedrooms', 'check_in', 'check_out', 'stars', 'rooms_count', 'features'],
         'price' => ['price', 'currency', 'contact_name', 'contact_phone', 'website'],
     ]);
 }

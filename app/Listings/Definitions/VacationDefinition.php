@@ -36,7 +36,6 @@ final class VacationDefinition extends AbstractPropertyDefinition
         return [
             SharedFields::guests(),
             SharedFields::bedrooms(),
-            SharedFields::distanceToSea(),
             SharedFields::checkIn(),
             SharedFields::checkOut(),
             SharedFields::stars(),
