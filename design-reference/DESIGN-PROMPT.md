@@ -17,7 +17,7 @@ Modern, clean, minimal, calm and airy. Lots of white space. Navy is the dominant
 ### Colors
 | Role | Hex |
 |---|---|
-| Brand navy (header, footer, headings, key text, rating badges, active filters, sale/rent badges) | `#0a1a2f` |
+| Brand navy (footer, headings, key text, rating badges, active filters, sale/rent badges) | `#0a1a2f` |
 | Navy hover / lighter navy | `#1b304d` |
 | Secondary text | `#3a4a5f` |
 | Borders, subtle fills, icon chips | `#e8edf3` |
@@ -42,7 +42,7 @@ No other bright colors. No gradients except the hero photo overlay.
 - Body 15–17px, line-height 1.6–1.7. Secondary text `#3a4a5f`.
 
 ### Logo (wordmark only, no icon)
-`info` in Outfit 300, white at 70% opacity + `kobuleti` in Outfit 700 white, tight tracking (-0.025em). The dot of the final “i” is replaced with a **coral glowing circle** (`#e8703a`, soft glow) like a sun over the sea. 26px in header, 30px in footer.
+`info` in Outfit 300 (secondary grey on white, white at 70% on navy) + `kobuleti` in Outfit 700 (navy on white, white on navy), tight tracking (-0.025em). The dot of the final “i” is replaced with a **coral glowing circle** (`#e8703a`, soft glow) like a sun over the sea. 26px in header, 30px in footer.
 
 ### Layout & spacing
 - Desktop-first at 1440px; content max-width 1408px; side padding clamp(20px → 64px).
@@ -50,7 +50,7 @@ No other bright colors. No gradients except the hero photo overlay.
 - Section header: serif h2 + one-line subtitle on the left; “ყველა …” link with arrow on the right (arrow gap grows and text turns coral on hover).
 
 ### Components
-- **Header:** navy, sticky; shrinks 78→62px on scroll and becomes `rgba(10,26,47,0.86)` with backdrop blur. Nav links white 78% → 100% on hover. KA/EN/RU pill switcher (active = white pill, navy text). CTA “+ განცხადების დამატება”: coral pill with a white circle holding a coral “+”, soft coral glow, lifts 2px on hover. Below 1240px → hamburger (44px square, thin white border) opening a full-width drawer.
+- **Header:** white with a hairline bottom border, sticky; shrinks 78→62px on scroll, becomes white 90% with backdrop blur and a soft shadow. Nav links secondary grey → navy on hover; the current page is navy with a 2px coral underline. KA/EN/RU pill switcher (active = navy pill, white text). CTA “+ განცხადების დამატება” always shows its full label on desktop (the sign-in link turns into an icon at 1240–1599px to make room). Below 1240px → hamburger (44px square, thin line border) opening a full-width drawer. Below 720px a white bottom navigation (home, search, a raised coral + for adding a listing, saved, profile) stays on screen; listing detail pages show a price + call + message bar there instead.
 - **Hero:** full-bleed photo with navy overlay gradient (≈70% bottom → 30% top). Small location line with pin icon, large serif white h1, short subtitle. Frosted glass search box (`rgba(255,255,255,0.14)`, 1px white 28% border, blur 18px, radius 20px) with icon tabs and a white field panel; fields are `#f5f7fa` tiles (label 12px + value 15px 600). Coral “ძიება” button. On mobile it collapses to one search input + coral arrow button.
 - **Buttons:** Primary = coral bg, white text, radius 12px, hover lighter coral + 1–2px lift + coral shadow. Secondary = white bg, 1px coral (or navy) border. Tertiary = navy solid. Pills (filters/toggles) radius 999px; active = navy bg, white text.
 - **Cards:** radius 16px, 1px `#e8edf3` border (or soft shadow variant), white bg. Hover: lift -4px + shadow `0 20px 40px -16px rgba(10,26,47,0.22)`; image inside zooms to 1.05 over 0.7s. Heart button: 38px white frosted circle, coral heart (filled when saved).

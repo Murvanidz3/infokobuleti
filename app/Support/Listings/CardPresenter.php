@@ -49,7 +49,7 @@ class CardPresenter
         $converted = null;
 
         if ($currency !== 'GEL' && $property->price_gel !== null) {
-            $converted = __('listing.approx', ['price' => $this->price->format((float) $property->price_gel)]);
+            $converted = __('listing.approx', ['price' => $this->price->format(self::roundApprox((float) $property->price_gel))]);
         }
 
         return [
@@ -73,6 +73,14 @@ class CardPresenter
             'logo' => $this->packageLogo($property),
             'ownerVerified' => $property->owner_verified_at !== null && Features::active(SiteFeature::TrustLayer),
         ];
+    }
+
+    /**
+     * A converted price is an estimate, so it is shown without decimals and, from ₾10 000, to the nearest thousand.
+     */
+    public static function roundApprox(float $amount): float
+    {
+        return $amount >= 10000 ? round($amount, -3) : round($amount);
     }
 
     /**

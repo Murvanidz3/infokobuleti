@@ -1,4 +1,4 @@
-<x-layout.app :title="$classified->title" :description="$description" :seo="$seo" :noindex="$preview">
+<x-layout.app :title="$classified->title" :description="$description" :seo="$seo" :noindex="$preview" bottom-bar="contact">
     @if ($preview)
         <x-detail.preview-banner :status="$classified->status->getLabel()" />
     @endif
@@ -21,7 +21,7 @@
 
         <div class="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div class="flex min-w-0 flex-col gap-8">
-                <x-detail.gallery :images="$gallery" :title="$classified->title" />
+                <x-detail.gallery :images="$gallery" :title="$classified->title" fit="column" />
 
                 <div>
                     <div class="flex flex-wrap items-start justify-between gap-4">
@@ -51,13 +51,14 @@
             </div>
 
             <aside class="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
-                <div class="rounded-card border border-line bg-white p-5 shadow-card-soft">
-                    <p class="text-[28px] leading-tight font-bold text-price">{{ $price }}</p>
-                    @if ($classified->negotiable)
-                        <p class="mt-1 text-[14px] text-secondary">{{ __('site.classifieds.negotiable') }}</p>
-                    @endif
-                </div>
-                <x-detail.owner :owner="$owner" type="classified" :id="$classified->id" :has-phone="$hasPhone" :title="$classified->title" />
+                <x-detail.owner :owner="$owner" type="classified" :id="$classified->id" :has-phone="$hasPhone" :title="$classified->title">
+                    <x-slot:header>
+                        <p class="text-[30px] leading-tight font-bold text-price">{{ $price }}</p>
+                        @if ($classified->negotiable)
+                            <p class="mt-1 text-[14px] text-secondary">{{ __('site.classifieds.negotiable') }}</p>
+                        @endif
+                    </x-slot:header>
+                </x-detail.owner>
                 <x-ad-banner placement="listing_sidebar" />
                 <p class="flex gap-2.5 rounded-tile bg-surface-alt p-4 text-[13px] leading-[1.55] text-secondary"><x-icon name="shield" :size="18" class="shrink-0 text-navy" />{{ __('site.detail.safety') }}</p>
             </aside>
@@ -73,4 +74,6 @@
             </x-detail.section>
         @endif
     </div>
+
+    <x-detail.contact-bar :price="$price" :converted="$classified->negotiable ? __('site.classifieds.negotiable') : null" type="classified" :id="$classified->id" :has-phone="$hasPhone" />
 </x-layout.app>

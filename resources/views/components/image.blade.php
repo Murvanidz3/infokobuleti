@@ -5,6 +5,8 @@
     'sizes' => null,
     'srcset' => null,
     'tone' => 'light',
+    // Shown under a house icon when there is no photo, e.g. "No photo yet" on listing cards.
+    'label' => null,
 ])
 
 @php
@@ -26,6 +28,11 @@
          @if ($sizes) sizes="{{ $sizes }}" @endif
          @if ($placeholder) style="background-image: url('{{ $placeholder }}'); background-size: cover; background-position: center" @endif
          {{ $attributes->class(['size-full object-cover']) }}>
+@elseif ($label && $tone === 'light')
+    <div {{ $attributes->class(['flex size-full flex-col items-center justify-center gap-2 bg-surface-alt text-secondary']) }}>
+        <x-icon name="house" :size="34" :stroke="1.25" class="text-line-strong" />
+        <span class="text-[13px] font-semibold">{{ $label }}</span>
+    </div>
 @else
     <div aria-hidden="true" {{ $attributes->class([
         'grid size-full place-items-center',

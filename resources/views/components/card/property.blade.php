@@ -17,14 +17,12 @@
 ])
 
 <article {{ $attributes->class([
-    'group card-lift relative overflow-hidden rounded-card border bg-white shadow-card',
-    'border-coral' => $promotion,
-    'border-line' => ! $promotion,
+    'group card-lift relative overflow-hidden rounded-card border border-line bg-white shadow-card',
     'xs:grid xs:grid-cols-[minmax(220px,300px)_1fr]' => $horizontal,
 ]) }}>
     <div @class(['relative aspect-3/2 overflow-hidden bg-line', 'xs:aspect-auto xs:min-h-[200px]' => $horizontal])>
-        <x-image :src="$image" :alt="$title" :loading="$eager ? 'eager' : 'lazy'" class="media-zoom absolute inset-0" />
-        <div class="pointer-events-none absolute top-3.5 left-3.5 flex flex-wrap items-center gap-1.5">
+        <x-image :src="$image" :alt="$title" :loading="$eager ? 'eager' : 'lazy'" :label="__('site.image.no_photo')" class="media-zoom absolute inset-0" />
+        <div class="pointer-events-none absolute top-3.5 right-14 left-3.5 flex flex-wrap items-center gap-1.5">
             <x-badge variant="navy">{{ $badge }}</x-badge>
             <x-card.promotion-badge :promotion="$promotion" />
         </div>

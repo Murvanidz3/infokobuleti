@@ -1,6 +1,8 @@
 @props([
     'images' => [],
     'title',
+    // wide: full page width (21:9); column: inside a detail page's main column (16:10).
+    'fit' => 'wide',
 ])
 
 @php
@@ -19,11 +21,11 @@
 {{-- Up to five photos in a mosaic (a swipeable strip on phones); every photo opens the lightbox. --}}
 <div x-data="gallery({{ $count }})" {{ $attributes->class(['relative']) }}>
     @if ($count === 0)
-        <div class="aspect-16/9 overflow-hidden rounded-card md:aspect-[21/9]">
-            <x-image :src="null" :alt="$title" />
+        <div class="aspect-16/9 overflow-hidden rounded-card">
+            <x-image :src="null" :alt="$title" :label="__('site.image.no_photo')" />
         </div>
     @else
-        <div class="flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-card scrollbar-none md:grid md:aspect-[21/9] md:grid-cols-4 md:grid-rows-2 md:overflow-hidden">
+        <div @class(['flex snap-x snap-mandatory gap-2 overflow-x-auto rounded-card scrollbar-none md:grid md:grid-cols-4 md:grid-rows-2 md:overflow-hidden', $fit === 'column' ? 'md:aspect-[16/10]' : 'md:aspect-[21/9]'])>
             @foreach (array_slice($images, 0, 5) as $index => $image)
                 <button type="button" x-on:click="show({{ $index }})"
                         aria-label="{{ __('site.gallery.open', ['number' => $index + 1, 'total' => $count]) }}"

@@ -98,9 +98,9 @@ class HomepageData
      * @return list<array<string, mixed>>
      */
     /**
-     * Market roots (the packaged tree plus Transport), with published listings in every descendant.
+     * Market roots (the packaged tree plus Transport) that have published listings, busiest first.
      *
-     * @return list<array{name: string, count: string, icon: string, url: string}>
+     * @return list<array{total: int, name: string, count: string, icon: string, url: string}>
      */
     public function marketRoots(): array
     {
@@ -118,12 +118,17 @@ class HomepageData
                         ->count();
 
                     return [
+                        'total' => $count,
                         'name' => (string) $root->name,
                         'count' => trans_choice('ui.counts.listings', $count, ['count' => $this->price->number($count)]),
                         'icon' => Icon::has($root->icon) ? (string) $root->icon : 'tag',
                         'url' => localized_route('classifieds.index', ['category' => $root->slug]),
                     ];
                 })
+                // Busiest first; a category with nothing in it only sends people to an empty page.
+                ->filter(fn (array $root): bool => $root['total'] > 0)
+                ->sortByDesc('total')
+                ->values()
                 ->all();
         });
     }

@@ -1,7 +1,8 @@
 <x-section :background="$alt ? 'alt' : 'white'" id="classifieds">
     @if (($marketRoots ?? []) !== [])
-        <ul class="mb-[clamp(32px,3vw,48px)] grid grid-cols-2 gap-3 xs:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
-            @foreach ($marketRoots as $root)
+        <x-section-header size="sm" id="market-categories-title" :title="__('home.market.categories_title')" :href="localized_route('classifieds.index')" :link-label="__('home.market.all_categories')" />
+        <ul aria-labelledby="market-categories-title" class="mb-[clamp(32px,3vw,48px)] grid grid-cols-2 gap-3 xs:grid-cols-4">
+            @foreach (array_slice($marketRoots, 0, 8) as $root)
                 <li class="min-w-0">
                     <x-category-tile :name="$root['name']" :count="$root['count']" :icon="$root['icon']" :url="$root['url']" />
                 </li>

@@ -108,6 +108,11 @@ return [
         ],
     ],
 
+    'market' => [
+        'categories_title' => 'Категории маркета',
+        'all_categories' => 'Все категории',
+    ],
+
     'classifieds' => [
         'title' => 'Свежие объявления',
     ],

@@ -1,6 +1,6 @@
 {{-- "Add to home screen" offer on phones (PWA). Android shows the browser prompt; iOS gets the steps. --}}
 <div x-data="installPrompt" x-show="open" x-cloak x-transition.opacity
-     class="fixed inset-x-3 bottom-3 z-40 rounded-panel border border-line bg-white p-4 shadow-overlay md:hidden" role="dialog" aria-labelledby="install-title">
+     class="fixed inset-x-3 bottom-[calc(var(--bottom-bar,0px)+0.75rem)] z-40 rounded-panel border border-line bg-white p-4 shadow-overlay md:hidden" role="dialog" aria-labelledby="install-title">
     <div class="flex items-start gap-3">
         <img src="/icons/icon-192.png" alt="" class="size-11 shrink-0 rounded-tile">
         <div class="min-w-0 flex-1">

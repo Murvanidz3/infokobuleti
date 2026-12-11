@@ -9,6 +9,10 @@
 ])
 
 <div {{ $attributes->class(['rounded-card border border-line bg-white p-5 shadow-card']) }}>
+    @isset($header)
+        {{-- The price sits above the contact, so price and the call button are seen together. --}}
+        <div class="mb-5 border-b border-line pb-5">{{ $header }}</div>
+    @endisset
     <div class="flex items-center gap-3.5">
         <span class="grid size-12 shrink-0 place-items-center rounded-full bg-navy text-[17px] font-semibold text-white">{{ $owner['initials'] }}</span>
         <div class="min-w-0">

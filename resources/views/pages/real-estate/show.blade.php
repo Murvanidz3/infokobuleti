@@ -1,4 +1,4 @@
-<x-layout.app :title="$property->title" :description="$description" :seo="$seo" :noindex="$preview">
+<x-layout.app :title="$property->title" :description="$description" :seo="$seo" :noindex="$preview" bottom-bar="contact">
     @if ($preview)
         <x-detail.preview-banner :status="$property->status->getLabel()" />
     @endif
@@ -23,10 +23,10 @@
             <x-detail.actions type="property" :id="$property->id" :title="$property->title" :saved="$saved" :owner-id="$property->user_id" />
         </div>
 
-        <x-detail.gallery :images="$gallery" :title="$property->title" />
-
-        <div class="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div class="flex min-w-0 flex-col gap-10">
+                <x-detail.gallery :images="$gallery" :title="$property->title" fit="column" />
+
                 <x-detail.facts :facts="$facts" />
 
                 @if (filled($property->description))
@@ -53,17 +53,18 @@
             </div>
 
             <aside class="flex flex-col gap-5 lg:sticky lg:top-24 lg:self-start">
-                <div class="rounded-card border border-line bg-white p-5 shadow-card-soft">
-                    <p class="text-[28px] leading-tight font-bold text-price">{{ $card['price'] }}</p>
-                    @if ($card['converted'])
-                        <p class="mt-1 text-[14px] text-secondary">{{ $card['converted'] }}</p>
-                    @endif
+                <x-detail.owner :owner="$owner" type="property" :id="$property->id" :has-phone="$hasPhone" :title="$property->title">
+                    <x-slot:header>
+                        <p class="text-[30px] leading-tight font-bold text-price">{{ $card['price'] }}</p>
+                        @if ($card['converted'])
+                            <p class="mt-1 text-[14px] text-secondary">{{ $card['converted'] }}</p>
+                        @endif
+                    </x-slot:header>
                     @if ($property->published_at)
-                        <p class="mt-3 text-[13px] text-secondary">{{ __('site.detail.published', ['date' => $property->published_at->format('d.m.Y')]) }} · {{ __('site.detail.views', ['count' => $property->views_count]) }}</p>
+                        <p class="mt-4 text-[13px] text-secondary">{{ __('site.detail.published', ['date' => $property->published_at->format('d.m.Y')]) }} · {{ __('site.detail.views', ['count' => $property->views_count]) }}</p>
                     @endif
-                </div>
+                </x-detail.owner>
                 <x-insights.price :insight="$insight" />
-                <x-detail.owner :owner="$owner" type="property" :id="$property->id" :has-phone="$hasPhone" :title="$property->title" />
                 <x-ad-banner placement="listing_sidebar" />
                 <p class="flex gap-2.5 rounded-tile bg-surface-alt p-4 text-[13px] leading-[1.55] text-secondary"><x-icon name="shield" :size="18" class="shrink-0 text-navy" />{{ __('site.detail.safety') }}</p>
             </aside>
@@ -79,4 +80,6 @@
             </x-detail.section>
         @endif
     </div>
+
+    <x-detail.contact-bar :price="$card['price']" :converted="$card['converted']" type="property" :id="$property->id" :has-phone="$hasPhone" />
 </x-layout.app>

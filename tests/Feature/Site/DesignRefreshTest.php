@@ -1,0 +1,75 @@
+<?php
+
+use App\Enums\CategoryModule;
+use App\Enums\PropertyDeal;
+use App\Models\Category;
+use App\Models\Classified;
+use App\Models\Property;
+use App\Services\HomepageData;
+use App\Services\PriceFormatter;
+use App\Support\Listings\CardPresenter;
+use App\Support\Listings\PublicCache;
+
+it('rounds converted prices to whole lari, and to thousands from 10 000', function () {
+    expect(CardPresenter::roundApprox(202004.4))->toBe(202000.0)
+        ->and(CardPresenter::roundApprox(9999.6))->toBe(10000.0)
+        ->and(CardPresenter::roundApprox(450.4))->toBe(450.0);
+
+    $property = Property::factory()->create(['deal' => PropertyDeal::Sale]);
+    $property->price_gel = 202004.4;
+
+    expect(app(CardPresenter::class)->property($property)['converted'])
+        ->toBe(__('listing.approx', ['price' => app(PriceFormatter::class)->format(202000)]));
+});
+
+it('marks a promoted card with the pill only and labels a card without photos', function () {
+    $html = view('components.card.property', [
+        'badge' => 'Apartment', 'price' => '$78,000', 'title' => 'Flat', 'location' => 'Centre', 'promotion' => 'vip',
+    ])->render();
+
+    expect($html)->not->toContain('border-coral')
+        ->and($html)->toContain(__('enums.promotion_type.vip'))
+        ->and($html)->toContain(__('site.image.no_photo'));
+});
+
+it('shows the bottom navigation on ordinary pages with add listing in the middle', function (string $url) {
+    $html = $this->get($url)->assertOk()->getContent();
+
+    expect($html)->toContain('aria-label="'.e(__('nav.bottom.label')).'"')
+        ->and($html)->toContain('aria-label="'.e(__('nav.add_listing')).'"')
+        ->and($html)->toContain(__('nav.bottom.saved'));
+})->with(['/', '/en/real-estate', '/ru/classifieds']);
+
+it('puts the price with the contact card and a call bar on listing pages instead of the bottom navigation', function (string $class, string $route) {
+    $item = $class::factory()->create();
+
+    $html = $this->get(localized_route($route, [$item]))->assertOk()->getContent();
+
+    expect($html)->not->toContain('aria-label="'.e(__('nav.bottom.label')).'"')
+        ->and($html)->toContain(__('site.owner.call'))
+        ->and(substr_count($html, 'phoneReveal('))->toBe(2);
+})->with([
+    'property' => [Property::class, 'real-estate.show'],
+    'classified' => [Classified::class, 'classifieds.show'],
+]);
+
+it('shows search in the hero on every screen size', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(preg_match('/<form [^>]*role="search"[^>]*class="([^"]*shadow-overlay-compact[^"]*)"/', $html, $form))->toBe(1)
+        ->and($form[1])->not->toContain('md:hidden');
+});
+
+it('lists market categories with listings only, busiest first', function () {
+    $busy = Category::factory()->module(CategoryModule::Classifieds)->create(['parent_id' => null]);
+    $quiet = Category::factory()->module(CategoryModule::Classifieds)->create(['parent_id' => null]);
+    $empty = Category::factory()->module(CategoryModule::Classifieds)->create(['parent_id' => null]);
+    Classified::factory()->count(3)->create(['category_id' => $busy->id]);
+    Classified::factory()->create(['category_id' => $quiet->id]);
+    PublicCache::bump();
+
+    $names = array_column(app(HomepageData::class)->marketRoots(), 'name');
+
+    expect($names)->not->toContain((string) $empty->name)
+        ->and(array_search((string) $busy->name, $names, true))->toBeLessThan(array_search((string) $quiet->name, $names, true));
+});

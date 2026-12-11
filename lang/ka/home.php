@@ -107,6 +107,11 @@ return [
         ],
     ],
 
+    'market' => [
+        'categories_title' => 'მარკეტის კატეგორიები',
+        'all_categories' => 'ყველა კატეგორია',
+    ],
+
     'classifieds' => [
         'title' => 'ბოლო განცხადებები',
     ],

@@ -108,6 +108,11 @@ return [
         ],
     ],
 
+    'market' => [
+        'categories_title' => 'Market categories',
+        'all_categories' => 'All categories',
+    ],
+
     'classifieds' => [
         'title' => 'Latest classifieds',
     ],

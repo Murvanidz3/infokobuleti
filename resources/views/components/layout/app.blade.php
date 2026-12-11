@@ -6,6 +6,9 @@
     'seo' => [],
     'noindex' => false,
     'canonical' => null,
+    // What stays fixed at the bottom on small screens: nav (the bottom navigation), contact (a detail page's
+    // <x-detail.contact-bar>, which the page renders itself) or none.
+    'bottomBar' => 'nav',
 ])
 
 @php
@@ -37,7 +40,7 @@
     @if (filled($googleVerification))
         <meta name="google-site-verification" content="{{ $googleVerification }}">
     @endif
-    <meta name="theme-color" content="#0a1a2f">
+    <meta name="theme-color" content="#ffffff">
     @php($pwa = \App\Support\Features::active(\App\Enums\SiteFeature::Pwa))
     @if ($pwa)
         <meta name="pwa" content="1">
@@ -79,7 +82,11 @@
     @livewireStyles
     {{ $head ?? '' }}
 </head>
-<body class="min-h-screen bg-white">
+<body @class([
+    'min-h-screen bg-white pb-[var(--bottom-bar,0px)]',
+    'max-md:[--bottom-bar:calc(72px+env(safe-area-inset-bottom))]' => $bottomBar === 'nav',
+    'max-lg:[--bottom-bar:calc(84px+env(safe-area-inset-bottom))]' => $bottomBar === 'contact',
+])>
     <a href="#main" class="sr-only z-[60] rounded-button bg-coral-pressed px-4 py-3 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">{{ __('nav.skip_to_content') }}</a>
 
     <x-impersonation-bar />
@@ -90,6 +97,9 @@
     </main>
 
     <x-footer />
+    @if ($bottomBar === 'nav')
+        <x-bottom-nav />
+    @endif
     <x-toast-stack />
     <x-cookie-consent />
     @if ($pwa)

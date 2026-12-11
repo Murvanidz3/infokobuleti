@@ -191,6 +191,7 @@ return [
         'safety' => 'Never pay in advance before you see the item or the flat yourself. Report anything suspicious.',
     ],
     'owner' => [
+        'call' => 'Call',
         'private' => 'Private seller',
         'since' => 'On the site since :year',
         'verified' => 'Verified',
@@ -226,6 +227,9 @@ return [
     'share' => [
         'button' => 'Share',
         'copied' => 'Link copied.',
+    ],
+    'image' => [
+        'no_photo' => 'No photo yet',
     ],
     'gallery' => [
         'open' => 'Photo :number of :total',

@@ -4,7 +4,7 @@
 <div role="status"
      aria-live="polite"
      aria-label="{{ __('components.toast.region') }}"
-     class="pointer-events-none fixed inset-x-0 bottom-0 z-[70] flex flex-col items-center gap-2.5 p-4 md:items-end md:p-6">
+     class="pointer-events-none fixed inset-x-0 bottom-[var(--bottom-bar,0px)] z-[70] flex flex-col items-center gap-2.5 p-4 md:items-end md:p-6">
     <template data-toast-stack>
         <div x-data class="contents">
             <template x-for="toast in $store.toasts.items" x-bind:key="toast.id">
