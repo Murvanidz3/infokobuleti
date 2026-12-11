@@ -15,7 +15,7 @@ it('rounds converted prices to whole lari, and to thousands from 10 000', functi
         ->and(CardPresenter::roundApprox(9999.6))->toBe(10000.0)
         ->and(CardPresenter::roundApprox(450.4))->toBe(450.0);
 
-    $property = Property::factory()->create(['deal' => PropertyDeal::Sale]);
+    $property = Property::factory()->create(['deal' => PropertyDeal::Sale, 'currency' => 'USD']);
     $property->price_gel = 202004.4;
 
     expect(app(CardPresenter::class)->property($property)['converted'])
