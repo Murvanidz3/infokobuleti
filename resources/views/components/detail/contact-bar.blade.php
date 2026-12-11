@@ -1,7 +1,7 @@
 @props([
     'price',
     'converted' => null,
-    // Morph alias and id of the item, as for <x-detail.owner>: the same phone and message endpoints.
+    // Morph alias and id of the item, as for the detail owner card: the same phone and message endpoints.
     'type',
     'id',
     'hasPhone' => true,

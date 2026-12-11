@@ -7,7 +7,7 @@
     'noindex' => false,
     'canonical' => null,
     // What stays fixed at the bottom on small screens: nav (the bottom navigation), contact (a detail page's
-    // <x-detail.contact-bar>, which the page renders itself) or none.
+    // the detail contact bar, which the page renders itself) or none.
     'bottomBar' => 'nav',
 ])
 
