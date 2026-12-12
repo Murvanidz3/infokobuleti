@@ -16,7 +16,7 @@
             <x-site-search />
             <x-language-switcher tone="light" class="max-md:hidden" />
             <x-user-menu class="max-md:hidden" />
-            <x-add-listing-button class="max-md:hidden" />
+            <x-add-listing-button collapse class="max-md:hidden" />
 
             <button type="button"
                     x-bind="menuButton"

@@ -93,3 +93,41 @@ it('lists market categories with listings only, busiest first', function () {
     expect($names)->not->toContain((string) $empty->name)
         ->and(array_search((string) $busy->name, $names, true))->toBeLessThan(array_search((string) $quiet->name, $names, true));
 });
+
+it('draws a compact event row with the date tile and time and price on one line', function () {
+    $html = view('components.card.event', [
+        'tag' => 'Concerts', 'title' => 'Jazz evening', 'day' => '13', 'month' => 'Dec',
+        'when' => 'Sunday, 20:00', 'venue' => 'Palace hall', 'price' => 'from ₾30', 'variant' => 'compact',
+    ])->render();
+
+    expect($html)->toContain('data-event-compact')
+        ->and($html)->toContain('bg-coral-tint')
+        ->and($html)->toContain('Sunday, 20:00 · from ₾30')
+        ->and($html)->not->toContain('aspect-16/9');
+});
+
+it('shows the employer initial when a job has no logo, and a single meta line in the compact row', function () {
+    $job = [
+        'title' => 'Baker', 'employer' => 'Adjarian House', 'salary' => '₾1 500', 'period' => 'a month',
+        'type' => 'Full time', 'posted' => '2 days ago',
+    ];
+
+    $compact = view('components.card.job', [...$job, 'variant' => 'compact'])->render();
+    $full = view('components.card.job', $job)->render();
+
+    expect($compact)->toContain('text-tab-jobs')
+        ->and($compact)->toMatch('/>\s*A\s*<\/span>/')
+        ->and($compact)->toContain('Adjarian House · Full time')
+        ->and($compact)->not->toContain('2 days ago')
+        ->and($full)->toContain('2 days ago');
+});
+
+it('puts the promotion pill at the bottom of the card photo and the type on a light badge', function () {
+    $html = view('components.card.property', [
+        'badge' => 'Apartment', 'price' => '$78,000', 'title' => 'Flat', 'location' => 'Centre', 'promotion' => 'super_vip',
+    ])->render();
+
+    expect($html)->toContain('absolute bottom-3 left-3')
+        ->and($html)->toContain('bg-white/95')
+        ->and($html)->toContain(__('enums.promotion_type.super_vip'));
+});

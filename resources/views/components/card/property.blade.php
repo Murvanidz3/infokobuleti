@@ -23,11 +23,15 @@
     <div @class(['relative aspect-3/2 overflow-hidden bg-line', 'xs:aspect-auto xs:min-h-[200px]' => $horizontal])>
         <x-image :src="$image" :alt="$title" :loading="$eager ? 'eager' : 'lazy'" :label="__('site.image.no_photo')" class="media-zoom absolute inset-0" />
         <div class="pointer-events-none absolute top-3.5 right-14 left-3.5 flex flex-wrap items-center gap-1.5">
-            <x-badge variant="navy">{{ $badge }}</x-badge>
-            <x-card.promotion-badge :promotion="$promotion" />
+            <x-badge variant="light">{{ $badge }}</x-badge>
         </div>
-        @if ($logo)
-            <img src="{{ $logo }}" alt="" loading="lazy" class="pointer-events-none absolute bottom-3 left-3 size-11 rounded-chip bg-white object-contain p-1 shadow-card-soft">
+        @if ($logo || $promotion)
+            <div class="pointer-events-none absolute bottom-3 left-3 flex items-end gap-2">
+                @if ($logo)
+                    <img src="{{ $logo }}" alt="" loading="lazy" class="size-11 rounded-chip bg-white object-contain p-1 shadow-card-soft">
+                @endif
+                <x-card.promotion-badge :promotion="$promotion" />
+            </div>
         @endif
         <x-favorite-button :saved="$saved" :item="$favorite" class="absolute top-3 right-3" />
     </div>
