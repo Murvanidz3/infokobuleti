@@ -6,26 +6,23 @@
         @endif
     </div>
     <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-4">
-        <x-info-widget icon="sun" :label="__('home.info.weather')">
-            <div class="flex items-end gap-5">
-                <x-info-widget.stat size="xl" :value="$info['weather']['air'] ?? '—'" :caption="$info['weather']['condition'] ?? __('site.weather.unavailable')" />
-                <x-info-widget.stat size="xl" tone="sea" class="border-l border-line pl-5" :value="$info['weather']['sea'] ?? '—'" :caption="__('home.info.sea_water')" />
-            </div>
+        <x-info-widget icon="sun" tone="sun" :label="__('home.info.weather')">
+            <x-info-widget.stat size="display" :value="$info['weather']['air'] ?? '—'" :caption="$info['weather']['condition'] ?? __('site.weather.unavailable')" />
         </x-info-widget>
-        <x-info-widget icon="exchange" :label="__('home.info.rates')">
+        <x-info-widget icon="exchange" tone="mint" :label="__('home.info.rates')">
             <dl class="grid grid-cols-3 gap-2">
                 @foreach ($info['rates'] as $currency => $rate)
-                    <div>
-                        <dt class="text-xs font-semibold text-secondary">{{ $currency }}</dt>
-                        <dd class="mt-1 text-[19px] font-semibold text-navy">{{ $rate }}</dd>
+                    <div class="rounded-button bg-white/70 px-2.5 py-2">
+                        <dt class="text-[11.5px] font-semibold tracking-wide text-tab-realestate">{{ $currency }}</dt>
+                        <dd class="mt-1 text-[18px] font-semibold text-navy">{{ $rate }}</dd>
                     </div>
                 @endforeach
             </dl>
         </x-info-widget>
-        <x-info-widget icon="plane" :label="__('home.info.airport')">
+        <x-info-widget icon="plane" tone="sea" :label="__('home.info.airport')">
             <x-info-widget.stat :value="$info['airport']['distance']" :caption="$info['airport']['note']" />
         </x-info-widget>
-        <x-info-widget icon="train" :label="__('home.info.railway')">
+        <x-info-widget icon="train" tone="violet" :label="__('home.info.railway')">
             <x-info-widget.stat :value="$info['railway']['value']" :caption="$info['railway']['note']" />
         </x-info-widget>
     </div>

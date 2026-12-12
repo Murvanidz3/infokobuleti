@@ -179,13 +179,13 @@ class HomepageData
      */
     public function classifieds(): array
     {
-        return PublicCache::remember('home.classifieds.'.Classified::rotationSeed(), fn (): array => ListingQuery::public(Classified::query())
+        return $this->withSaved(PublicCache::remember('home.classifieds.'.Classified::rotationSeed(), fn (): array => ListingQuery::public(Classified::query())
             ->with(['media', 'location', 'category.parent.parent'])
             ->orderByPromotionRotating()
-            ->limit(5)
+            ->limit(10)
             ->get()
             ->map(fn (Classified $classified): array => $this->cards->classified($classified))
-            ->all());
+            ->all()));
     }
 
     /**
@@ -196,7 +196,7 @@ class HomepageData
         return PublicCache::remember('home.jobs.'.Vacancy::rotationSeed(), fn (): array => ListingQuery::public(Vacancy::query())
             ->with(['location', 'businessProfile.media'])
             ->orderByPromotionRotating()
-            ->limit(5)
+            ->limit(10)
             ->get()
             ->map(fn (Vacancy $vacancy): array => $this->cards->job($vacancy))
             ->all());
@@ -276,7 +276,7 @@ class HomepageData
         return PublicCache::remember('home.events', fn (): array => ListingQuery::public(Event::query())
             ->with(['media', 'location', 'category', 'place'])
             ->upcoming()
-            ->limit(4)
+            ->limit(10)
             ->get()
             ->map(fn (Event $event): array => $this->cards->event($event))
             ->all());

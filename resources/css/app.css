@@ -403,27 +403,57 @@
     }
 }
 
-/* Header over the home page clip on phones (see components/header.blade.php): white logo and glass buttons. */
-@media (width < 45rem) {
-    header[data-over='true'] .header-logo,
-    header[data-over='true'] .header-logo span {
-        color: #fff;
-    }
-
-    header[data-over='true'] .header-logo > span {
-        text-shadow: 0 1px 12px rgb(10 26 47 / 0.45);
-    }
-
-    header[data-over='true'] .header-logo span.font-light {
-        color: rgb(255 255 255 / 0.82);
-    }
-
-    header[data-over='true'] .header-chip {
-        border-color: rgb(255 255 255 / 0.38);
-        background: rgb(255 255 255 / 0.14);
-        color: #fff;
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
-    }
+/* Header over the home page clip (see components/header.blade.php): white logo, links and glass buttons. */
+header[data-over='true'] .header-logo,
+header[data-over='true'] .header-logo span {
+    color: #fff;
 }
 
+header[data-over='true'] .header-logo > span {
+    text-shadow: 0 1px 12px rgb(10 26 47 / 0.45);
+}
+
+header[data-over='true'] .header-logo span.font-light {
+    color: rgb(255 255 255 / 0.82);
+}
+
+header[data-over='true'] .header-chip {
+    border-color: rgb(255 255 255 / 0.38);
+    background: rgb(255 255 255 / 0.14);
+    color: #fff;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+header[data-over='true'] .header-chip:hover {
+    border-color: rgb(255 255 255 / 0.6);
+    background: rgb(255 255 255 / 0.22);
+}
+
+header[data-over='true'] .header-nav {
+    color: rgb(255 255 255 / 0.9);
+    text-shadow: 0 1px 10px rgb(10 26 47 / 0.5);
+}
+
+header[data-over='true'] .header-nav:hover,
+header[data-over='true'] .header-nav[aria-current='page'] {
+    color: #fff;
+}
+
+header[data-over='true'] .header-lang {
+    border-color: rgb(255 255 255 / 0.38);
+    background: rgb(255 255 255 / 0.1);
+}
+
+header[data-over='true'] .header-lang a {
+    color: rgb(255 255 255 / 0.82);
+}
+
+header[data-over='true'] .header-lang a:hover {
+    color: #fff;
+}
+
+header[data-over='true'] .header-lang a[aria-current='true'] {
+    background: #fff;
+    color: var(--color-navy);
+}

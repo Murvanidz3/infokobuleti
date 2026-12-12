@@ -224,13 +224,10 @@
         <h2 class="{{ $heading }}">{{ $sections['widgets'] }}</h2>
         <div class="flex flex-col gap-6">
             <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-4">
-                <x-info-widget icon="sun" :label="__('home.info.weather')">
-                    <div class="flex items-end gap-5">
-                        <x-info-widget.stat size="xl" :value="$info['weather']['air']" :caption="$info['weather']['condition']" />
-                        <x-info-widget.stat size="xl" tone="sea" class="border-l border-line pl-5" :value="$info['weather']['sea']" :caption="__('home.info.sea_water')" />
-                    </div>
+                <x-info-widget icon="sun" tone="sun" :label="__('home.info.weather')">
+                    <x-info-widget.stat size="display" :value="$info['weather']['air']" :caption="$info['weather']['condition']" />
                 </x-info-widget>
-                <x-info-widget icon="plane" :label="__('home.info.airport')">
+                <x-info-widget icon="plane" tone="sea" :label="__('home.info.airport')">
                     <x-info-widget.stat :value="$info['airport']['distance']" :caption="$info['airport']['note']" />
                 </x-info-widget>
             </div>

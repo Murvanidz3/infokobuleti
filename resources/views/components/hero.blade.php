@@ -16,8 +16,8 @@
     $phoneGradient = "linear-gradient(to bottom, {$navy($overlay * 0.7)} 0%, {$navy($overlay * 0.25)} 55%, {$navy($overlay * 0.55)} 100%)";
 @endphp
 
-{{-- On phones the hero fills the first screen down to the bottom navigation and runs under the see-through header. --}}
-<section {{ $attributes->class(['relative flex bg-navy max-md:-mt-16 max-md:min-h-[calc(100svh-var(--bottom-bar,0px))] md:min-h-[460px] md:items-center']) }}>
+{{-- The hero runs under the see-through header; on phones it fills the first screen down to the bottom navigation. --}}
+<section {{ $attributes->class(['relative flex bg-navy max-md:-mt-16 max-md:min-h-[calc(100svh-var(--bottom-bar,0px))] md:-mt-[78px] md:min-h-[clamp(580px,88svh,760px)] md:items-center']) }}>
     @if ($image || $video)
         <div class="absolute inset-0 overflow-hidden">
             <x-image :src="$image" alt="" loading="eager" fetchpriority="high" />
@@ -36,8 +36,10 @@
     @endif
     <div class="pointer-events-none absolute inset-0 md:hidden" style="background: {{ $phoneGradient }}"></div>
     <div class="pointer-events-none absolute inset-0 max-md:hidden" style="background: {{ $gradient }}"></div>
+    {{-- Shade behind the see-through header on wider screens. --}}
+    <div class="pointer-events-none absolute inset-x-0 top-0 h-[200px] bg-linear-to-b from-navy/55 to-transparent max-md:hidden"></div>
 
-    <div class="container-page relative flex flex-col py-[clamp(28px,5vw,64px)] w-full max-md:flex-1 max-md:pt-[92px]">
+    <div class="container-page relative flex flex-col py-[clamp(28px,5vw,64px)] w-full max-md:flex-1 max-md:pt-[92px] md:pt-[calc(78px+clamp(28px,5vw,64px))]">
         <p class="mb-3.5 inline-flex items-center gap-2 text-sm font-medium text-white/88 max-md:hidden">
             <x-icon name="pin" :size="16" />
             {{ __('home.hero.location') }}
@@ -49,17 +51,3 @@
         <x-hero.search-panel :categories="$categories" :filters="$filters" class="mt-5 max-w-[920px] max-md:mt-auto md:mt-8" />
     </div>
 </section>
-
-@if ($categories !== [])
-    {{-- Not on phones: there the hero's own tiles lead to the same sections. --}}
-    <section aria-labelledby="categories-title" class="container-page pt-8 max-md:hidden">
-        <h2 id="categories-title" class="sr-only">{{ __('home.categories.title') }}</h2>
-        <ul data-hero-categories class="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-            @foreach ($categories as $category)
-                <li class="min-w-0">
-                    <x-category-tile variant="card" :tone="$category['key'] ?? null" :name="$category['name']" :count="$category['count']" :icon="$category['icon']" :url="$category['url']" />
-                </li>
-            @endforeach
-        </ul>
-    </section>
-@endif

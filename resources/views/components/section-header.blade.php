@@ -8,10 +8,15 @@
 ])
 
 @if ($size === 'sm')
-    <div {{ $attributes->class(['mb-5 flex items-baseline justify-between gap-4']) }}>
-        <h2 @if ($id) id="{{ $id }}" @endif class="font-serif text-[clamp(24px,2vw,30px)] leading-[1.25] font-semibold text-navy">{{ $title }}</h2>
-        @if ($href)
-            <x-link-arrow :href="$href" size="sm">{{ $linkLabel ?? __('ui.view_all') }}</x-link-arrow>
+    <div {{ $attributes->class(['mb-5 flex items-center justify-between gap-4']) }}>
+        <h2 @if ($id) id="{{ $id }}" @endif class="min-w-0 font-serif text-[clamp(24px,2vw,30px)] leading-[1.25] font-semibold text-navy">{{ $title }}</h2>
+        @if ($href || isset($actions))
+            <div class="flex shrink-0 items-center gap-4">
+                @if ($href)
+                    <x-link-arrow :href="$href" size="sm">{{ $linkLabel ?? __('ui.view_all') }}</x-link-arrow>
+                @endif
+                {{ $actions ?? '' }}
+            </div>
         @endif
     </div>
 @else

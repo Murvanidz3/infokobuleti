@@ -18,25 +18,17 @@ dataset('locales', [
     'ru' => ['/ru', 'ru'],
 ]);
 
-it('renders four hero category tiles and no tabbed search', function (string $url, string $locale) {
+it('shows no section cards under the hero and no tabbed search', function (string $url, string $locale) {
     app()->setLocale($locale);
 
-    $urls = array_column(app(HomepageData::class)->categories(), 'url');
+    $html = $this->get($url)->assertOk()->getContent();
 
-    $response = $this->get($url)->assertOk();
-    $html = $response->getContent();
-
-    expect(substr_count($html, 'data-category-tile'))->toBe(4)
-        ->and(substr_count($html, 'id="categories-title"'))->toBe(1)
+    expect($html)->not->toContain('data-category-tile')
+        ->and($html)->not->toContain('id="categories-title"')
+        ->and($html)->not->toContain('data-hero-categories')
         ->and($html)->not->toContain('role="tablist"')
         ->and($html)->not->toContain('id="search-tab-hotels"')
         ->and($html)->not->toContain('name="check_in"');
-
-    expect(preg_match('/<ul data-hero-categories\b[^>]*>.*?<\/ul>/s', $html, $list))->toBe(1);
-
-    preg_match_all('/href="([^"]*)"/', $list[0], $hrefs);
-
-    expect($hrefs[1])->toBe(array_map(fn (string $tileUrl): string => e($tileUrl), $urls));
 })->with('locales');
 
 it('plays one silent looping hero video', function () {

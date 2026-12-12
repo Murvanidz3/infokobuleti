@@ -46,7 +46,7 @@
                 aria-expanded="false"
                 aria-haspopup="true"
                 aria-label="{{ __('auth.menu.account') }}"
-                class="relative grid size-11 place-items-center rounded-full border border-line text-[14px] font-semibold text-navy transition-colors duration-200 hover:border-line-strong">
+                class="header-chip relative grid size-11 place-items-center rounded-full border border-line text-[14px] font-semibold text-navy transition-colors duration-200 hover:border-line-strong">
             @if ($user->initials() !== '')
                 <span class="grid size-8 place-items-center rounded-full bg-navy text-white">{{ $user->initials() }}</span>
             @else
@@ -84,7 +84,7 @@
     <a href="{{ localized_route('login') }}"
        x-data="loginTrigger"
        x-bind="trigger"
-       {{ $attributes->class(['inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line px-4 text-sm font-semibold whitespace-nowrap text-navy transition-colors duration-200 hover:border-line-strong hover:text-navy xl:max-[1599px]:px-0']) }}>
+       {{ $attributes->class(['header-chip inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full border border-line px-4 text-sm font-semibold whitespace-nowrap text-navy transition-colors duration-200 hover:border-line-strong hover:text-navy xl:max-[1599px]:px-0']) }}>
         {{-- 1240–1599px: icon only, so "add listing" keeps its full label next to the navigation. --}}
         <x-icon name="user" :size="18" /><span class="xl:max-[1599px]:sr-only">{{ __('auth.menu.login') }}</span>
     </a>

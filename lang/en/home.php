@@ -138,7 +138,6 @@ return [
         'title' => 'Useful information',
         'updated_at' => 'updated at :time',
         'weather' => 'Weather',
-        'sea_water' => 'Sea water',
         'rates' => 'Exchange rates, ₾',
         'airport' => 'Batumi Airport',
         'airport_note' => 'About :minutes min by car',
@@ -158,7 +157,7 @@ return [
         'button' => 'Post a listing',
     ],
     'events' => [
-        'title' => 'Upcoming events',
+        'title' => 'Seasonal events',
         'subtitle' => 'What is on in Kobuleti in the coming days',
         'all' => 'All events',
     ],

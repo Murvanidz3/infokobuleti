@@ -5,6 +5,7 @@ use App\Enums\PropertyDeal;
 use App\Models\Category;
 use App\Models\Classified;
 use App\Models\Property;
+use App\Models\Vacancy;
 use App\Services\HomepageData;
 use App\Services\PriceFormatter;
 use App\Support\Listings\CardPresenter;
@@ -95,21 +96,11 @@ it('gives phones a lighter hero clip that is visible from the start so it can au
         ->and($html)->toMatch('/<source src="[^"]*media\/hero-mobile\.mp4\?v=\d+" type="video\/mp4" media="\(max-width: 767px\)">/');
 });
 
-it('lets the hero fill the first phone screen and keeps the section cards for wider screens', function () {
+it('lets the hero fill the first phone screen', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
     expect($html)->toContain('max-md:min-h-[calc(100svh-var(--bottom-bar,0px))]')
-        ->and(preg_match('/<section aria-labelledby="categories-title" class="([^"]+)">/', $html, $cards))->toBe(1)
-        ->and($cards[1])->toContain('max-md:hidden');
-});
-
-it('shows the four sections as cards under the hero', function () {
-    $html = $this->get('/')->assertOk()->getContent();
-
-    expect(preg_match('/<ul data-hero-categories\b[^>]*>(.*?)<\/ul>/s', $html, $list))->toBe(1)
-        ->and(substr_count($list[1], 'data-category-tile'))->toBe(4)
-        ->and($list[1])->toContain('text-tab-realestate')
-        ->and($list[1])->not->toContain('backdrop-blur');
+        ->and($html)->not->toContain('data-hero-categories');
 });
 
 it('lists market categories with listings only, busiest first', function () {
@@ -205,10 +196,43 @@ it('lays the header over the hero clip on the home page only', function () {
 
     expect(preg_match('/<header x-data="siteHeader"[^>]*>/s', $html, $header))->toBe(1)
         ->and($header[0])->toContain('data-overlay="true"')
-        ->and($header[0])->toContain('max-md:data-[over=true]:bg-transparent')
-        ->and($html)->toContain('max-md:-mt-16');
+        ->and($header[0])->toContain('data-[over=true]:bg-transparent')
+        ->and($header[0])->toContain('md:data-[over=true]:backdrop-blur-[12px]')
+        ->and($html)->toContain('max-md:-mt-16')
+        ->and($html)->toContain('md:-mt-[78px]');
 
     $plain = Blade::render('<x-header />');
 
     expect($plain)->not->toContain('data-overlay="true"');
+});
+
+it('slides the latest listings and jobs sideways in two columns', function () {
+    Classified::factory()->count(2)->create();
+    Vacancy::factory()->count(2)->create();
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(preg_match('/<div aria-labelledby="classifieds-title" role="region" x-data="carousel"[^>]*>/', $html))->toBe(1)
+        ->and(preg_match('/<div id="jobs" aria-labelledby="jobs-title" role="region" x-data="carousel"[^>]*>/', $html))->toBe(1)
+        ->and(substr_count($html, 'data-job-tile'))->toBe(2)
+        ->and($html)->toContain('@min-[30rem]:basis-');
+});
+
+it('lets the guide places slide sideways on phones only', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(preg_match('/<div data-guide-track class="([^"]+)">/', $html, $track))->toBe(1)
+        ->and($track[1])->toContain('max-md:overflow-x-auto')
+        ->and($track[1])->toContain('lg:grid-cols-[1.3fr_1fr_1fr]');
+});
+
+it('shows the weather without the sea water and gives each info card its own colour', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    foreach (['sun', 'mint', 'sea', 'violet'] as $tone) {
+        expect($html)->toContain('data-info-widget="'.$tone.'"');
+    }
+
+    expect($html)->not->toContain('ზღვის წყალი')
+        ->and(__('home.events.title'))->toBe('სეზონური ივენთები');
 });

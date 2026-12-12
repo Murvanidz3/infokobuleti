@@ -8,6 +8,7 @@
 <div {{ $attributes }}>
     <div @class([
         'leading-none font-semibold',
+        'text-[42px] tracking-[-0.01em]' => $size === 'display',
         'text-[30px]' => $size === 'xl',
         'text-[26px]' => $size === 'lg',
         'text-navy' => $tone === 'navy',
