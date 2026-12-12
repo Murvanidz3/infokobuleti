@@ -42,12 +42,26 @@
 
 {{-- One search for the four sections: the choice above the fields picks the list page the form opens and the filters shown for it. Empty choices are left out of the address. --}}
 <div x-data="{ scope: @js($first), targets: @js($client) }" {{ $attributes->class(['rounded-panel bg-white p-2 text-navy shadow-overlay']) }}>
-    <fieldset class="flex min-w-0 gap-1 overflow-x-auto border-b border-line px-2 pt-1 scrollbar-none">
+    {{-- Phones get the four sections as tiles in one row, each in its own colour, so every name fits without scrolling; wider screens keep the underlined tabs. --}}
+    <fieldset class="grid min-w-0 grid-cols-4 gap-1.5 p-0.5 md:flex md:gap-1 md:border-b md:border-line md:px-2 md:pt-1 md:pb-0">
         <legend class="sr-only">{{ __('home.search.scope') }}</legend>
         @foreach ($scopes as $scope)
-            <label class="relative shrink-0 cursor-pointer">
+            @php
+                $tile = match ($scope['key']) {
+                    'vacation' => 'bg-tab-hotels/10 text-tab-hotels peer-checked:bg-tab-hotels',
+                    'real_estate' => 'bg-tab-realestate/10 text-tab-realestate peer-checked:bg-tab-realestate',
+                    'market' => 'bg-tab-classifieds/10 text-tab-classifieds peer-checked:bg-tab-classifieds',
+                    'jobs' => 'bg-tab-jobs/10 text-tab-jobs peer-checked:bg-tab-jobs',
+                    default => 'bg-surface-alt text-navy peer-checked:bg-navy',
+                };
+            @endphp
+            <label class="relative min-w-0 cursor-pointer md:shrink-0">
                 <input type="radio" name="hero-scope" value="{{ $scope['key'] }}" x-model="scope" autocomplete="off" @checked($loop->first) class="peer sr-only">
-                <span class="flex h-11 items-center px-3.5 text-sm font-medium whitespace-nowrap text-secondary transition-colors peer-checked:font-bold peer-checked:text-navy peer-checked:shadow-[inset_0_-3px_0_var(--color-coral)] peer-focus-visible:outline-2 peer-focus-visible:outline-coral hover:text-navy">{{ $scope['name'] }}</span>
+                <span @class(['flex h-[68px] flex-col items-center justify-center gap-1 rounded-button px-1 text-center text-[11.5px] leading-[1.2] font-semibold text-balance transition-[background-color,color,box-shadow] peer-checked:text-white peer-checked:shadow-card-soft peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-coral md:hidden', $tile])>
+                    @isset($scope['icon'])<x-icon :name="$scope['icon']" :size="20" />@endisset
+                    <span class="line-clamp-2">{{ $scope['name'] }}</span>
+                </span>
+                <span class="flex h-11 items-center px-3.5 text-sm font-medium whitespace-nowrap text-secondary transition-colors peer-checked:font-bold peer-checked:text-navy peer-checked:shadow-[inset_0_-3px_0_var(--color-coral)] peer-focus-visible:outline-2 peer-focus-visible:outline-coral hover:text-navy max-md:hidden">{{ $scope['name'] }}</span>
             </label>
         @endforeach
     </fieldset>

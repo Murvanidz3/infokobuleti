@@ -2,6 +2,7 @@ import { registerAuth } from './auth';
 import { registerComponents } from './components';
 import { registerConsent } from './consent';
 import { initFavorites } from './favorites';
+import { registerHeroVideo } from './hero-video';
 import { registerListing } from './listing';
 import { registerMap } from './map';
 import { registerPush } from './push';
@@ -32,6 +33,7 @@ export function setupUi(Alpine) {
     registerPush(Alpine);
     registerPwa(Alpine);
     registerConsent(Alpine);
+    registerHeroVideo(Alpine);
     initFavorites();
     initReveal();
 }

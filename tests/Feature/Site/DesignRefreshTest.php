@@ -74,6 +74,22 @@ it('searches one of the four sections from the hero, opening its list page', fun
     'ru' => ['/ru', 'ru'],
 ]);
 
+it('fits the four hero sections in one row of coloured tiles on phones', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(preg_match('/<fieldset class="([^"]+)">/', $html, $fieldset))->toBe(1)
+        ->and($fieldset[1])->toContain('grid-cols-4')
+        ->and($fieldset[1])->not->toContain('overflow-x-auto')
+        ->and(substr_count($html, 'peer-checked:bg-tab-'))->toBe(4);
+});
+
+it('gives phones a lighter hero clip that only shows once it plays', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toMatch('/<video x-data="heroVideo"[^>]*\bopacity-0\b/s')
+        ->and($html)->toMatch('/<source src="[^"]*media\/hero-mobile\.mp4\?v=\d+" type="video\/mp4" media="\(max-width: 767px\)">/');
+});
+
 it('shows the four sections as cards under the hero', function () {
     $html = $this->get('/')->assertOk()->getContent();
 

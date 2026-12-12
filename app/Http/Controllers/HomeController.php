@@ -25,6 +25,7 @@ class HomeController extends Controller
             'sections' => $data->sections(),
             'heroImage' => $data->heroImage(),
             'heroVideo' => $data->heroVideo(),
+            'heroVideoMobile' => $data->heroVideoMobile(),
             'schema' => $seo->site(),
         ]);
     }

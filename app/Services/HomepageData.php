@@ -306,6 +306,20 @@ class HomepageData
     }
 
     /**
+     * Versioned URL of the lighter square clip for phones, or null when it has not been published.
+     */
+    public function heroVideoMobile(): ?string
+    {
+        $path = public_path('media/hero-mobile.mp4');
+
+        if (! File::isFile($path)) {
+            return null;
+        }
+
+        return asset('media/hero-mobile.mp4').'?v='.File::lastModified($path);
+    }
+
+    /**
      * Admin-picked items in their order, then paid homepage slots (hotels), then promoted ones
      * taking turns, up to $limit.
      *
