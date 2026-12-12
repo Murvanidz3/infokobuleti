@@ -83,11 +83,23 @@ it('fits the four hero sections in one row of coloured tiles on phones', functio
         ->and(substr_count($html, 'peer-checked:bg-tab-'))->toBe(4);
 });
 
-it('gives phones a lighter hero clip that only shows once it plays', function () {
+it('gives phones a lighter hero clip that is visible from the start so it can autoplay', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect($html)->toMatch('/<video x-data="heroVideo"[^>]*\bopacity-0\b/s')
+    expect(preg_match('/<video x-data="heroVideo"([^>]*)>/s', $html, $video))->toBe(1)
+        ->and($video[1])->not->toContain('opacity-0')
+        ->and($video[1])->toContain('autoplay')
+        ->and($video[1])->toContain('muted')
+        ->and($video[1])->toContain('playsinline')
         ->and($html)->toMatch('/<source src="[^"]*media\/hero-mobile\.mp4\?v=\d+" type="video\/mp4" media="\(max-width: 767px\)">/');
+});
+
+it('lets the hero fill the first phone screen and keeps the section cards for wider screens', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('max-md:min-h-[calc(100svh-4rem-var(--bottom-bar,0px))]')
+        ->and(preg_match('/<section aria-labelledby="categories-title" class="([^"]+)">/', $html, $cards))->toBe(1)
+        ->and($cards[1])->toContain('max-md:hidden');
 });
 
 it('shows the four sections as cards under the hero', function () {
