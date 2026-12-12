@@ -104,9 +104,6 @@
     @endif
     <x-toast-stack />
     <x-cookie-consent />
-    @if ($pwa)
-        <x-install-prompt />
-    @endif
     @if (is_array($toast = session('toast')))
         <div x-data x-init="setTimeout(() => window.dispatchEvent(new CustomEvent('toast', { detail: @js($toast) })), 150)"></div>
     @endif

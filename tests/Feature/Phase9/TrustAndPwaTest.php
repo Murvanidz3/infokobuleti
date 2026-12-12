@@ -73,3 +73,7 @@ it('serves the installable app files and the offline page', function () {
     $this->get('/')->assertSee('manifest.webmanifest')->assertSee('name="pwa" content="1"', false);
     $this->get('/offline')->assertOk()->assertSee(__('pwa.offline.title'));
 });
+
+it('shows no add to home screen popup', function () {
+    $this->get('/')->assertOk()->assertDontSee('installPrompt')->assertDontSee('infokobuleti ტელეფონზე');
+});
