@@ -1,6 +1,6 @@
 <x-section :background="$alt ? 'alt' : 'white'" spacing="tight" class="border-y border-line" aria-labelledby="info-title">
     <div class="mb-5 flex flex-wrap items-baseline justify-between gap-4">
-        <h2 id="info-title" class="font-serif text-[22px] font-semibold text-navy">{{ __('home.info.title') }}</h2>
+        <h2 id="info-title" class="font-serif text-[clamp(24px,2vw,30px)] leading-[1.25] font-semibold text-navy">{{ __('home.info.title') }}</h2>
         @if ($info['updated'])
             <span class="text-[13.5px] text-secondary">{{ $info['updated'] }}</span>
         @endif

@@ -7,7 +7,7 @@
             </x-section-header>
             @if (($marketRoots ?? []) !== [])
                 <h3 id="market-categories-title" class="sr-only">{{ __('home.market.categories_title') }}</h3>
-                <ul aria-labelledby="market-categories-title" class="-mt-1 mb-4 flex gap-2 max-md:-mx-[clamp(20px,4.5vw,64px)] max-md:overflow-x-auto max-md:px-[clamp(20px,4.5vw,64px)] max-md:scrollbar-none md:flex-wrap">
+                <ul aria-labelledby="market-categories-title" class="-mt-1 mb-4 flex gap-2 overflow-x-auto scrollbar-none max-md:-mx-[clamp(20px,4.5vw,64px)] max-md:px-[clamp(20px,4.5vw,64px)]">
                     @foreach (array_slice($marketRoots, 0, 5) as $root)
                         <li class="shrink-0">
                             <a href="{{ $root['url'] }}" class="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-surface-alt px-3.5 text-[13px] whitespace-nowrap text-navy transition-colors hover:bg-coral-tint hover:text-navy">

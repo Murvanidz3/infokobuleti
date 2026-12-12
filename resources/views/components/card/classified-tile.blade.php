@@ -34,7 +34,7 @@
         </h3>
         <div class="min-h-3 grow" aria-hidden="true"></div>
         <div class="flex items-center justify-between gap-3 text-[12.5px] text-secondary">
-            <span class="truncate">{{ $meta }}</span>
+            <span class="min-w-0 truncate">{{ $meta }}</span>
             <span class="shrink-0">{{ $time }}</span>
         </div>
     </div>
