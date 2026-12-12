@@ -1,4 +1,4 @@
-<x-layout.app :seo="['page' => 'home', 'schema' => $schema]">
+<x-layout.app :seo="['page' => 'home', 'schema' => $schema]" header-overlay>
     <x-hero :image="$heroImage" :video="$heroVideo" :video-mobile="$heroVideoMobile ?? null" :categories="$categories" :filters="$searchFilters ?? []" />
 
     <x-ad-banner placement="home_top" class="container-page" />

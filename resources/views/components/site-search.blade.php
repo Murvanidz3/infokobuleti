@@ -2,7 +2,7 @@
      (GET /search/suggest); Enter without a highlighted suggestion goes to the full results page. --}}
 <div x-data="{ open: false }" x-on:keydown.escape.window="open = false" {{ $attributes }}>
     <button type="button" x-on:click="open = true; $nextTick(() => $refs.input.focus())" aria-label="{{ __('site.search.open') }}"
-            class="grid size-11 place-items-center rounded-field border border-line text-navy transition-colors duration-200 hover:border-line-strong">
+            class="header-chip grid size-11 place-items-center rounded-field border border-line text-navy transition-colors duration-200 hover:border-line-strong">
         <x-icon name="search" :size="20" />
     </button>
 

@@ -16,8 +16,8 @@
     $phoneGradient = "linear-gradient(to bottom, {$navy($overlay * 0.7)} 0%, {$navy($overlay * 0.25)} 55%, {$navy($overlay * 0.55)} 100%)";
 @endphp
 
-{{-- On phones the hero fills the first screen between the header and the bottom navigation. --}}
-<section {{ $attributes->class(['relative flex bg-navy max-md:min-h-[calc(100svh-4rem-var(--bottom-bar,0px))] md:min-h-[460px] md:items-center']) }}>
+{{-- On phones the hero fills the first screen down to the bottom navigation and runs under the see-through header. --}}
+<section {{ $attributes->class(['relative flex bg-navy max-md:-mt-16 max-md:min-h-[calc(100svh-var(--bottom-bar,0px))] md:min-h-[460px] md:items-center']) }}>
     @if ($image || $video)
         <div class="absolute inset-0 overflow-hidden">
             <x-image :src="$image" alt="" loading="eager" fetchpriority="high" />
@@ -37,7 +37,7 @@
     <div class="pointer-events-none absolute inset-0 md:hidden" style="background: {{ $phoneGradient }}"></div>
     <div class="pointer-events-none absolute inset-0 max-md:hidden" style="background: {{ $gradient }}"></div>
 
-    <div class="container-page relative flex flex-col py-[clamp(28px,5vw,64px)] w-full max-md:flex-1">
+    <div class="container-page relative flex flex-col py-[clamp(28px,5vw,64px)] w-full max-md:flex-1 max-md:pt-[92px]">
         <p class="mb-3.5 inline-flex items-center gap-2 text-sm font-medium text-white/88 max-md:hidden">
             <x-icon name="pin" :size="16" />
             {{ __('home.hero.location') }}

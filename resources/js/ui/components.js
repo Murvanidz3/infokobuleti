@@ -7,9 +7,15 @@ export function registerComponents(Alpine) {
         scrolled: false,
         open: false,
 
+        overlay: false,
+
         root: {
             ':data-scrolled'() {
                 return this.scrolled;
+            },
+            // See-through over the home page clip only at the very top and with the menu closed.
+            ':data-over'() {
+                return this.overlay && ! this.scrolled && ! this.open;
             },
             ':data-open'() {
                 return this.open;
@@ -34,6 +40,8 @@ export function registerComponents(Alpine) {
         },
 
         init() {
+            this.overlay = this.$el.dataset.overlay === 'true';
+
             // A 40px sentinel at the top of the document: once it leaves the viewport the header compacts.
             // Observing it avoids reading scrollY, which forces a full layout during startup.
             const sentinel = document.createElement('div');

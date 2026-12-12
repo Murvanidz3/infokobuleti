@@ -1,8 +1,12 @@
+@props(['overlay' => false])
+
+{{-- overlay: on phones the header is see-through over the hero clip (white logo and buttons) until the page scrolls or the menu opens; data-over carries that state. --}}
 <header x-data="siteHeader"
         x-bind="root"
-        class="group/header sticky top-0 z-50 border-b border-line bg-white transition-[background-color,box-shadow] duration-300 data-[scrolled=true]:bg-white/90 data-[scrolled=true]:shadow-card-soft data-[scrolled=true]:backdrop-blur-[14px] data-[scrolled=true]:backdrop-saturate-[1.6]">
+        @if ($overlay) data-overlay="true" data-over="true" @endif
+        class="group/header sticky top-0 z-50 border-b border-line bg-white transition-[background-color,box-shadow,border-color] duration-300 max-md:data-[over=true]:border-transparent max-md:data-[over=true]:bg-transparent data-[scrolled=true]:bg-white/90 data-[scrolled=true]:shadow-card-soft data-[scrolled=true]:backdrop-blur-[14px] data-[scrolled=true]:backdrop-saturate-[1.6]">
     <div class="container-page flex h-16 items-center gap-7 transition-[height] duration-300 group-data-[scrolled=true]/header:h-14 md:h-[78px] md:group-data-[scrolled=true]/header:h-[62px]">
-        <x-logo tone="light" />
+        <x-logo tone="light" class="header-logo" />
 
         <nav aria-label="{{ __('nav.main') }}" class="hidden flex-1 justify-center gap-4 xl:flex min-[1600px]:gap-7">
             @foreach (config('site.nav') as $key => $route)
@@ -23,7 +27,7 @@
                     aria-expanded="false"
                     aria-controls="mobile-drawer"
                     aria-label="{{ __('nav.menu') }}"
-                    class="group/menu grid size-11 place-items-center rounded-field border border-line text-navy xl:hidden">
+                    class="header-chip group/menu grid size-11 place-items-center rounded-field border border-line text-navy xl:hidden">
                 <x-icon name="menu" :size="22" class="group-aria-expanded/menu:hidden" />
                 <x-icon name="close" :size="22" class="hidden group-aria-expanded/menu:block" />
             </button>

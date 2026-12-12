@@ -402,3 +402,28 @@
         border-color: var(--color-line);
     }
 }
+
+/* Header over the home page clip on phones (see components/header.blade.php): white logo and glass buttons. */
+@media (width < 45rem) {
+    header[data-over='true'] .header-logo,
+    header[data-over='true'] .header-logo span {
+        color: #fff;
+    }
+
+    header[data-over='true'] .header-logo > span {
+        text-shadow: 0 1px 12px rgb(10 26 47 / 0.45);
+    }
+
+    header[data-over='true'] .header-logo span.font-light {
+        color: rgb(255 255 255 / 0.82);
+    }
+
+    header[data-over='true'] .header-chip {
+        border-color: rgb(255 255 255 / 0.38);
+        background: rgb(255 255 255 / 0.14);
+        color: #fff;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+    }
+}
+

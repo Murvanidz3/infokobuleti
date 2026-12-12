@@ -97,7 +97,7 @@ it('gives phones a lighter hero clip that is visible from the start so it can au
 it('lets the hero fill the first phone screen and keeps the section cards for wider screens', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect($html)->toContain('max-md:min-h-[calc(100svh-4rem-var(--bottom-bar,0px))]')
+    expect($html)->toContain('max-md:min-h-[calc(100svh-var(--bottom-bar,0px))]')
         ->and(preg_match('/<section aria-labelledby="categories-title" class="([^"]+)">/', $html, $cards))->toBe(1)
         ->and($cards[1])->toContain('max-md:hidden');
 });
@@ -197,4 +197,17 @@ it('fits the real estate deal buttons inside a phone screen', function () {
     expect(preg_match('/<div role="group" aria-label="[^"]*" class="([^"]*max-md:grid[^"]*)">/', $html, $group))->toBe(1)
         ->and($group[1])->toContain('max-md:w-full')
         ->and($group[1])->toContain('max-md:auto-cols-fr');
+});
+
+it('lays the header over the hero clip on the home page only', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(preg_match('/<header x-data="siteHeader"[^>]*>/s', $html, $header))->toBe(1)
+        ->and($header[0])->toContain('data-overlay="true"')
+        ->and($header[0])->toContain('max-md:data-[over=true]:bg-transparent')
+        ->and($html)->toContain('max-md:-mt-16');
+
+    $plain = \Illuminate\Support\Facades\Blade::render('<x-header />');
+
+    expect($plain)->not->toContain('data-overlay="true"');
 });
