@@ -22,7 +22,7 @@
             <h3 class="text-[15px] leading-snug font-semibold text-navy">
                 <a href="{{ $url }}" class="after:absolute after:inset-0 group-hover:text-coral-pressed">{{ $title }}</a>
             </h3>
-            <span class="truncate text-[13px] text-secondary">{{ implode(' · ', array_filter([$when, $price])) }}</span>
+            <span class="line-clamp-2 text-[13px] text-secondary">{{ implode(' · ', array_filter([$when, $price])) }}</span>
         </div>
     </article>
 @else

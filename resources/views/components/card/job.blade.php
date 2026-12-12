@@ -19,7 +19,7 @@
     @if ($logo)
         <img src="{{ $logo }}" alt="" loading="lazy" class="size-12 shrink-0 rounded-button border border-line bg-white object-contain p-1">
     @else
-        <span aria-hidden="true" class="grid size-12 shrink-0 place-items-center rounded-button bg-tab-jobs/12 text-[17px] font-bold text-tab-jobs">{{ mb_strtoupper(mb_substr(trim($employer) !== '' ? $employer : $title, 0, 1)) }}</span>
+        <span aria-hidden="true" class="grid size-12 shrink-0 place-items-center rounded-button bg-tab-jobs/12 text-[17px] font-bold text-tab-jobs">{{ strtoupper(mb_substr(trim($employer) !== '' ? $employer : $title, 0, 1)) }}</span>
     @endif
     <span class="min-w-0 flex-1">
         <span class="flex min-w-0 items-center gap-2"><span class="truncate text-[15px] font-semibold text-navy">{{ $title }}</span><x-card.promotion-badge :promotion="$promotion" /></span>
