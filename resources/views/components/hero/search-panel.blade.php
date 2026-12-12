@@ -42,11 +42,11 @@
 
 {{-- One search for the four sections: the choice above the fields picks the list page the form opens and the filters shown for it. Empty choices are left out of the address. --}}
 <div x-data="{ scope: @js($first), targets: @js($client) }" {{ $attributes->class(['rounded-panel bg-white p-2 text-navy shadow-overlay']) }}>
-    <fieldset class="flex gap-1 overflow-x-auto border-b border-line px-2 pt-1">
+    <fieldset class="flex min-w-0 gap-1 overflow-x-auto border-b border-line px-2 pt-1 scrollbar-none">
         <legend class="sr-only">{{ __('home.search.scope') }}</legend>
         @foreach ($scopes as $scope)
             <label class="relative shrink-0 cursor-pointer">
-                <input type="radio" name="hero-scope" value="{{ $scope['key'] }}" x-model="scope" @checked($loop->first) class="peer sr-only">
+                <input type="radio" name="hero-scope" value="{{ $scope['key'] }}" x-model="scope" autocomplete="off" @checked($loop->first) class="peer sr-only">
                 <span class="flex h-11 items-center px-3.5 text-sm font-medium whitespace-nowrap text-secondary transition-colors peer-checked:font-bold peer-checked:text-navy peer-checked:shadow-[inset_0_-3px_0_var(--color-coral)] peer-focus-visible:outline-2 peer-focus-visible:outline-coral hover:text-navy">{{ $scope['name'] }}</span>
             </label>
         @endforeach
@@ -69,7 +69,7 @@
                 <label data-hero-filter="{{ $key }}" x-show="scope === @js($key)" @if ($key !== $first) style="display: none" @endif
                        class="flex min-w-[150px] flex-[1_1_160px] flex-col gap-0.5 rounded-button bg-surface-alt px-3.5 py-1.5 focus-within:ring-2 focus-within:ring-coral">
                     <span class="text-xs font-semibold text-secondary">{{ $field['label'] }}</span>
-                    <select name="{{ $field['name'] }}" @disabled($key !== $first) x-bind:disabled="scope !== @js($key)"
+                    <select name="{{ $field['name'] }}" autocomplete="off" @disabled($key !== $first) x-bind:disabled="scope !== @js($key)"
                             class="h-7 min-w-0 cursor-pointer bg-transparent text-[15px] text-navy outline-none">
                         <option value="">{{ $field['any'] }}</option>
                         @foreach ($field['options'] as $value => $label)
