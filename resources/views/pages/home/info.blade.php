@@ -5,11 +5,12 @@
             <span class="text-[13.5px] text-secondary">{{ $info['updated'] }}</span>
         @endif
     </div>
-    <div class="grid grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] gap-4">
-        <x-info-widget icon="sun" tone="sun" :label="__('home.info.weather')">
+    {{-- Phones: weather and rates full width, the airport and the station side by side. --}}
+    <div class="grid grid-cols-2 gap-3 md:grid-cols-[repeat(auto-fit,minmax(min(100%,250px),1fr))] md:gap-4">
+        <x-info-widget icon="sun" tone="sun" class="max-md:col-span-2" :label="__('home.info.weather')">
             <x-info-widget.stat size="display" :value="$info['weather']['air'] ?? '—'" :caption="$info['weather']['condition'] ?? __('site.weather.unavailable')" />
         </x-info-widget>
-        <x-info-widget icon="exchange" tone="mint" :label="__('home.info.rates')">
+        <x-info-widget icon="exchange" tone="mint" class="max-md:col-span-2" :label="__('home.info.rates')">
             <dl class="grid grid-cols-3 gap-2">
                 @foreach ($info['rates'] as $currency => $rate)
                     <div class="rounded-button bg-white/70 px-2.5 py-2">
