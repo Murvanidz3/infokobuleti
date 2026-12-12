@@ -168,6 +168,8 @@ it('slides the real estate cards sideways with a link to the full list', functio
         ->and($section[0])->toContain('data-carousel-track')
         ->and($section[0])->toContain('href="'.localized_route('real-estate.index').'"')
         ->and($section[0])->toContain(__('home.real_estate.all'))
+        ->and($section[0])->toContain('data-base="'.localized_route('real-estate.index').'"')
+        ->and($section[0])->not->toContain('@js')
         ->and(preg_match_all('/data-segment="sale"/', $section[0]))->toBe(3);
 });
 

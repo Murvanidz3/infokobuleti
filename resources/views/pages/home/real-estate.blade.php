@@ -4,7 +4,7 @@
         <div x-data="carousel">
             <x-section-header id="real-estate-title" :title="__('home.real_estate.title')" :subtitle="__('home.real_estate.subtitle')">
                 <x-slot:actions>
-                    <x-link-arrow :href="$allUrl" x-bind:href="value === 'all' ? @js($allUrl) : @js($allUrl) + '?deal=' + value">{{ __('home.real_estate.all') }}</x-link-arrow>
+                    <x-link-arrow :href="$allUrl" :data-base="$allUrl" x-bind:href="value === 'all' ? $el.dataset.base : $el.dataset.base + '?deal=' + value">{{ __('home.real_estate.all') }}</x-link-arrow>
                     <x-segmented :options="__('home.real_estate.filters')" :label="__('home.real_estate.filter_label')" selected="all" />
                     <x-carousel.arrows />
                 </x-slot:actions>
