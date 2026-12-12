@@ -64,7 +64,7 @@ it('searches one of the four sections from the hero, opening its list page', fun
         ->and(html_entity_decode($form[1]))->toBeIn([localized_route('real-estate.index'), localized_route('classifieds.index'), localized_route('jobs.index')])
         ->and($html)->toContain('name="q"')
         ->and($html)->toContain('name="deal"')
-        ->and($html)->toContain('name="type[]"')
+        ->and($html)->toContain('name="type[0]"')
         ->and($html)->not->toContain('name="location"')
         ->and($html)->not->toContain('name="price_max"')
         ->and($html)->not->toContain('shadow-overlay-compact');

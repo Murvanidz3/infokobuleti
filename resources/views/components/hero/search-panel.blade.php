@@ -14,14 +14,14 @@
         'vacation' => [
             'action' => localized_route('real-estate.index'),
             'rubric' => 'vacation',
-            'fields' => [$choice('type[]', __('home.search.fields.stay_type'), $any, $filters['vacationTypes'] ?? [])],
+            'fields' => [$choice('type[0]', __('home.search.fields.stay_type'), $any, $filters['vacationTypes'] ?? [])],
         ],
         'real_estate' => [
             'action' => localized_route('real-estate.index'),
             'rubric' => null,
             'fields' => [
                 $choice('deal', __('home.search.fields.deal'), $any, $filters['deals'] ?? []),
-                $choice('type[]', __('home.search.fields.property_type'), $any, $filters['propertyTypes'] ?? []),
+                $choice('type[0]', __('home.search.fields.property_type'), $any, $filters['propertyTypes'] ?? []),
             ],
         ],
         'market' => [
