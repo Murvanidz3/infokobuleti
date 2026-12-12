@@ -190,6 +190,12 @@
         -webkit-tap-highlight-color: transparent;
     }
 
+    /* Nothing may widen the page past the screen: on phones a wider page makes Safari zoom out and leave a white strip on the right. clip, unlike hidden, keeps the sticky header working. */
+    html,
+    body {
+        overflow-x: clip;
+    }
+
     body {
         font-family: var(--font-sans);
         color: var(--color-navy);

@@ -190,3 +190,11 @@ it('gives each hero section its own choices: deal and type, stay type, or catego
         ->and($html)->toContain('value="kitchen"')
         ->and($html)->not->toContain('name="location"');
 });
+
+it('fits the real estate deal buttons inside a phone screen', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(preg_match('/<div role="group" aria-label="[^"]*" class="([^"]*max-md:grid[^"]*)">/', $html, $group))->toBe(1)
+        ->and($group[1])->toContain('max-md:w-full')
+        ->and($group[1])->toContain('max-md:auto-cols-fr');
+});

@@ -16,14 +16,14 @@
     </div>
 @else
     <div {{ $attributes->class(['mb-9 flex flex-wrap items-end justify-between gap-6']) }}>
-        <div>
+        <div class="min-w-0">
             <h2 @if ($id) id="{{ $id }}" @endif class="font-serif text-[clamp(28px,2.6vw,40px)] leading-[1.2] font-semibold text-navy">{{ $title }}</h2>
             @if ($subtitle)
                 <p class="mt-2.5 max-w-[560px] text-base leading-[1.6] text-secondary">{{ $subtitle }}</p>
             @endif
         </div>
         @if ($href || isset($actions))
-            <div class="flex items-center gap-5">
+            <div class="flex min-w-0 items-center gap-5 max-md:w-full">
                 @if ($href)
                     <x-link-arrow :href="$href">{{ $linkLabel ?? __('ui.view_all') }}</x-link-arrow>
                 @endif
