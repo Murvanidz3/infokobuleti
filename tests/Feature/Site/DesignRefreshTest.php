@@ -53,11 +53,31 @@ it('puts the price with the contact card and a call bar on listing pages instead
     'classified' => [Classified::class, 'classifieds.show'],
 ]);
 
-it('shows search in the hero on every screen size', function () {
+it('searches one of the four sections from the hero, opening its list page', function (string $url, string $locale) {
+    app()->setLocale($locale);
+
+    $html = $this->get($url)->assertOk()->getContent();
+
+    expect(substr_count($html, 'name="hero-scope"'))->toBe(4)
+        ->and($html)->toContain('<legend class="sr-only">'.e(__('home.search.scope')).'</legend>')
+        ->and(preg_match('/<form action="([^"]+)" x-bind:action="targets\[scope\]\.action"/', $html, $form))->toBe(1)
+        ->and(html_entity_decode($form[1]))->toBeIn([localized_route('real-estate.index'), localized_route('classifieds.index'), localized_route('jobs.index')])
+        ->and($html)->toContain('name="q"')
+        ->and($html)->toContain('name="price_max"')
+        ->and($html)->not->toContain('shadow-overlay-compact');
+})->with([
+    'ka' => ['/', 'ka'],
+    'en' => ['/en', 'en'],
+    'ru' => ['/ru', 'ru'],
+]);
+
+it('shows the four sections as cards under the hero', function () {
     $html = $this->get('/')->assertOk()->getContent();
 
-    expect(preg_match('/<form [^>]*role="search"[^>]*class="([^"]*shadow-overlay-compact[^"]*)"/', $html, $form))->toBe(1)
-        ->and($form[1])->not->toContain('md:hidden');
+    expect(preg_match('/<ul data-hero-categories\b[^>]*>(.*?)<\/ul>/s', $html, $list))->toBe(1)
+        ->and(substr_count($list[1], 'data-category-tile'))->toBe(4)
+        ->and($list[1])->toContain('text-tab-realestate')
+        ->and($list[1])->not->toContain('backdrop-blur');
 });
 
 it('lists market categories with listings only, busiest first', function () {

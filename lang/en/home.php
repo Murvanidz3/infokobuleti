@@ -12,6 +12,7 @@ return [
         'label' => 'Search the portal',
         'compact_placeholder' => 'Hotel, apartment, job…',
         'submit' => 'Search',
+        'scope' => 'Search in',
 
         'tabs' => [
             'hotels' => 'Hotels',
@@ -43,6 +44,7 @@ return [
         ],
 
         'placeholders' => [
+            'anything' => 'e.g. 2 rooms, sea view',
             'query' => 'e.g. bicycle, fridge',
             'keyword' => 'e.g. waiter, receptionist',
         ],

@@ -9,6 +9,7 @@ use App\Models\Article;
 use App\Models\Category;
 use App\Models\Classified;
 use App\Models\Event;
+use App\Models\Location;
 use App\Models\Place;
 use App\Models\Property;
 use App\Models\Vacancy;
@@ -41,7 +42,7 @@ class HomepageData
     ) {}
 
     /**
-     * @return list<array{name: string, count: string, icon: string, url: string}>
+     * @return list<array{key: string, name: string, count: string, icon: string, url: string}>
      */
     public function categories(): array
     {
@@ -64,11 +65,24 @@ class HomepageData
         }
 
         return array_map(fn (string $key, array $tile): array => [
+            'key' => $key,
             'name' => __('site.home.categories.'.$key),
             'count' => trans_choice('ui.counts.'.$tile[0], $counts[$key], ['count' => $this->price->number($counts[$key])]),
             'icon' => $tile[1],
             'url' => $tile[2],
         ], array_keys($tiles), $tiles);
+    }
+
+    /**
+     * Districts for the hero search, the same list the module filters offer: slug => name.
+     *
+     * @return array<string, string>
+     */
+    public function locations(): array
+    {
+        return PublicCache::remember('home.locations', fn (): array => Location::query()->active()->whereNotNull('parent_id')->orderBy('sort')->get()
+            ->mapWithKeys(fn (Location $location): array => [$location->slug => (string) $location->name])
+            ->all());
     }
 
     /**

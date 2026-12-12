@@ -1,5 +1,5 @@
 <x-layout.app :seo="['page' => 'home', 'schema' => $schema]">
-    <x-hero :image="$heroImage" :video="$heroVideo" :categories="$categories" />
+    <x-hero :image="$heroImage" :video="$heroVideo" :categories="$categories" :locations="$locations ?? []" />
 
     <x-ad-banner placement="home_top" class="container-page" />
 
