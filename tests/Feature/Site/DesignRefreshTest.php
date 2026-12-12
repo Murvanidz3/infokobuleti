@@ -9,6 +9,7 @@ use App\Services\HomepageData;
 use App\Services\PriceFormatter;
 use App\Support\Listings\CardPresenter;
 use App\Support\Listings\PublicCache;
+use Illuminate\Support\Facades\Blade;
 
 it('rounds converted prices to whole lari, and to thousands from 10 000', function () {
     expect(CardPresenter::roundApprox(202004.4))->toBe(202000.0)
@@ -207,7 +208,7 @@ it('lays the header over the hero clip on the home page only', function () {
         ->and($header[0])->toContain('max-md:data-[over=true]:bg-transparent')
         ->and($html)->toContain('max-md:-mt-16');
 
-    $plain = \Illuminate\Support\Facades\Blade::render('<x-header />');
+    $plain = Blade::render('<x-header />');
 
     expect($plain)->not->toContain('data-overlay="true"');
 });
