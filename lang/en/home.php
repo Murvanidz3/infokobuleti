@@ -21,7 +21,11 @@ return [
             'jobs' => 'Jobs',
         ],
 
+        'any' => 'Any',
+
         'fields' => [
+            'stay_type' => 'Stay type',
+            'property_type' => 'Property type',
             'destination' => 'Destination',
             'check_in' => 'Check-in',
             'check_out' => 'Check-out',

@@ -12,7 +12,7 @@ class HomeController extends Controller
     {
         return view('pages.home', [
             'categories' => $data->categories(),
-            'locations' => $data->locations(),
+            'searchFilters' => $data->searchFilters(),
             'hotels' => $data->hotels(),
             'properties' => $data->properties(),
             'classifieds' => $data->classifieds(),

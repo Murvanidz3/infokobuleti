@@ -3,7 +3,7 @@
     'video' => null,
     'overlay' => 0.78,
     'categories' => [],
-    'locations' => [],
+    'filters' => [],
 ])
 
 @php
@@ -36,7 +36,7 @@
         <h1 class="max-w-[680px] font-serif text-[clamp(30px,3.6vw,46px)] leading-[1.22] font-semibold text-balance text-white">{{ __('home.hero.title') }}</h1>
         <p class="mt-3.5 max-w-[560px] max-md:hidden text-[clamp(15px,1.2vw,17px)] leading-[1.6] text-pretty text-white/86">{{ __('home.hero.subtitle') }}</p>
 
-        <x-hero.search-panel :categories="$categories" :locations="$locations" class="mt-5 max-w-[920px] md:mt-8" />
+        <x-hero.search-panel :categories="$categories" :filters="$filters" class="mt-5 max-w-[920px] md:mt-8" />
     </div>
 </section>
 

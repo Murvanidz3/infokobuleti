@@ -4,12 +4,14 @@ namespace App\Services;
 
 use App\Enums\CategoryModule;
 use App\Enums\PlaceType;
+use App\Enums\PropertyDeal;
+use App\Enums\PropertyType;
 use App\Enums\SiteFeature;
+use App\Enums\VacationType;
 use App\Models\Article;
 use App\Models\Category;
 use App\Models\Classified;
 use App\Models\Event;
-use App\Models\Location;
 use App\Models\Place;
 use App\Models\Property;
 use App\Models\Vacancy;
@@ -74,15 +76,40 @@ class HomepageData
     }
 
     /**
-     * Districts for the hero search, the same list the module filters offer: slug => name.
+     * Choices for the hero search, one set per section: deal and property type for real estate,
+     * stay type for vacation, top-level categories for the market and for jobs.
      *
+     * @return array{deals: array<string, string>, propertyTypes: array<string, string>, vacationTypes: array<string, string>, marketCategories: array<string, string>, jobCategories: array<string, string>}
+     */
+    public function searchFilters(): array
+    {
+        return PublicCache::remember('home.search-filters', fn (): array => [
+            'deals' => collect(PropertyDeal::options())->only([
+                PropertyDeal::Sale->value,
+                PropertyDeal::Rent->value,
+                PropertyDeal::Mortgage->value,
+            ])->all(),
+            'propertyTypes' => collect(PropertyType::options())->only([
+                PropertyType::Apartment->value,
+                PropertyType::House->value,
+                PropertyType::NewBuild->value,
+                PropertyType::Land->value,
+                PropertyType::Commercial->value,
+            ])->all(),
+            'vacationTypes' => VacationType::options(),
+            'marketCategories' => $this->rootCategories(CategoryModule::Classifieds),
+            'jobCategories' => $this->rootCategories(CategoryModule::Vacancies),
+        ]);
+    }
+
+    /**
      * @return array<string, string>
      */
-    public function locations(): array
+    private function rootCategories(CategoryModule $module): array
     {
-        return PublicCache::remember('home.locations', fn (): array => Location::query()->active()->whereNotNull('parent_id')->orderBy('sort')->get()
-            ->mapWithKeys(fn (Location $location): array => [$location->slug => (string) $location->name])
-            ->all());
+        return Category::query()->forModule($module)->whereNull('parent_id')->where('is_active', true)->orderBy('sort')->get()
+            ->mapWithKeys(fn (Category $category): array => [$category->slug => (string) $category->name])
+            ->all();
     }
 
     /**

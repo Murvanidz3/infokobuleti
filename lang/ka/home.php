@@ -20,7 +20,11 @@ return [
             'jobs' => 'ვაკანსიები',
         ],
 
+        'any' => 'ყველა',
+
         'fields' => [
+            'stay_type' => 'დასვენების ტიპი',
+            'property_type' => 'ქონების ტიპი',
             'destination' => 'მიმართულება',
             'check_in' => 'ჩასვლა',
             'check_out' => 'გასვლა',

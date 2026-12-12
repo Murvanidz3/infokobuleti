@@ -21,7 +21,11 @@ return [
             'jobs' => 'Вакансии',
         ],
 
+        'any' => 'Любой',
+
         'fields' => [
+            'stay_type' => 'Тип отдыха',
+            'property_type' => 'Тип недвижимости',
             'destination' => 'Направление',
             'check_in' => 'Заезд',
             'check_out' => 'Выезд',

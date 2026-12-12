@@ -63,7 +63,10 @@ it('searches one of the four sections from the hero, opening its list page', fun
         ->and(preg_match('/<form action="([^"]+)" x-bind:action="targets\[scope\]\.action"/', $html, $form))->toBe(1)
         ->and(html_entity_decode($form[1]))->toBeIn([localized_route('real-estate.index'), localized_route('classifieds.index'), localized_route('jobs.index')])
         ->and($html)->toContain('name="q"')
-        ->and($html)->toContain('name="price_max"')
+        ->and($html)->toContain('name="deal"')
+        ->and($html)->toContain('name="type[]"')
+        ->and($html)->not->toContain('name="location"')
+        ->and($html)->not->toContain('name="price_max"')
         ->and($html)->not->toContain('shadow-overlay-compact');
 })->with([
     'ka' => ['/', 'ka'],
@@ -130,4 +133,32 @@ it('puts the promotion pill at the bottom of the card photo and the type on a li
     expect($html)->toContain('absolute bottom-3 left-3')
         ->and($html)->toContain('bg-white/95')
         ->and($html)->toContain(__('enums.promotion_type.super_vip'));
+});
+
+it('gives each hero section its own choices: deal and type, stay type, or category', function () {
+    Category::factory()->create(['module' => CategoryModule::Classifieds, 'parent_id' => null, 'name' => 'Bikes', 'slug' => 'bikes', 'is_active' => true]);
+    Category::factory()->create(['module' => CategoryModule::Vacancies, 'parent_id' => null, 'name' => 'Kitchen', 'slug' => 'kitchen', 'is_active' => true]);
+    PublicCache::bump();
+
+    $filters = app(HomepageData::class)->searchFilters();
+    $html = view('components.hero.search-panel', [
+        'categories' => [
+            ['key' => 'real_estate', 'name' => 'Real estate', 'url' => '#'],
+            ['key' => 'vacation', 'name' => 'Stays', 'url' => '#'],
+            ['key' => 'market', 'name' => 'Market', 'url' => '#'],
+            ['key' => 'jobs', 'name' => 'Jobs', 'url' => '#'],
+        ],
+        'filters' => $filters,
+    ])->render();
+
+    expect($filters['marketCategories'])->toHaveKey('bikes')
+        ->and($filters['jobCategories'])->toHaveKey('kitchen')
+        ->and($filters['deals'])->not->toHaveKey(PropertyDeal::DailyRent->value)
+        ->and(substr_count($html, 'data-hero-filter="real_estate"'))->toBe(2)
+        ->and(substr_count($html, 'data-hero-filter="vacation"'))->toBe(1)
+        ->and(substr_count($html, 'data-hero-filter="market"'))->toBe(1)
+        ->and(substr_count($html, 'data-hero-filter="jobs"'))->toBe(1)
+        ->and($html)->toContain('value="bikes"')
+        ->and($html)->toContain('value="kitchen"')
+        ->and($html)->not->toContain('name="location"');
 });
