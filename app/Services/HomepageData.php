@@ -131,7 +131,7 @@ class HomepageData
     public function properties(): array
     {
         return $this->withSaved(PublicCache::remember('home.properties.'.Property::rotationSeed(), fn (): array => $this->curated(
-            Property::query()->realEstate(), 'homepage.featured_properties', 6,
+            Property::query()->realEstate(), 'homepage.featured_properties', 12,
         )->map(fn (Property $property): array => $this->cards->property($property))->all()));
     }
 

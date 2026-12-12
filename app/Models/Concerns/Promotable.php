@@ -76,7 +76,7 @@ trait Promotable
         $query->orderByDesc($this->qualifyColumn('promotion_level'))
             ->orderByRaw('case when '.$this->qualifyColumn('promotion_level').' > 0 then md5('.$this->qualifyColumn('id').'::text || ?) end', [(string) $seed])
             ->orderByRaw($this->qualifyColumn('bumped_at').' DESC NULLS LAST')
-            ->orderByDesc($this->qualifyColumn('published_at'));
+            ->orderByRaw('coalesce('.$this->qualifyColumn('published_at').', '.$this->qualifyColumn('created_at').') desc nulls last');
     }
 
     /**

@@ -23,7 +23,7 @@
             @endif
         </div>
         @if ($href || isset($actions))
-            <div class="flex min-w-0 items-center gap-5 max-md:w-full">
+            <div class="flex min-w-0 items-center gap-5 max-md:w-full max-md:flex-wrap max-md:gap-4">
                 @if ($href)
                     <x-link-arrow :href="$href">{{ $linkLabel ?? __('ui.view_all') }}</x-link-arrow>
                 @endif

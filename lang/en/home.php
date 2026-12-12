@@ -105,6 +105,7 @@ return [
     'real_estate' => [
         'title' => 'Real estate',
         'subtitle' => 'Apartments, houses and land for sale and rent',
+        'all' => 'All properties',
         'filter_label' => 'Deal type',
         'filters' => [
             'all' => 'All',

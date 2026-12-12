@@ -158,3 +158,29 @@ it('counts listings per category tile and caches the blocks until a listing chan
 
     expect($hotels()['count'])->toContain('3');
 });
+
+it('slides the real estate cards sideways with a link to the full list', function () {
+    Property::factory()->count(3)->create(['deal' => PropertyDeal::Sale]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(preg_match('/<section[^>]*id="real-estate".*?<\/section>/s', $html, $section))->toBe(1)
+        ->and($section[0])->toContain('data-carousel-track')
+        ->and($section[0])->toContain('href="'.localized_route('real-estate.index').'"')
+        ->and($section[0])->toContain(__('home.real_estate.all'))
+        ->and(preg_match_all('/data-segment="sale"/', $section[0]))->toBe(3);
+});
+
+it('lists VIP listings first, then the newest, in each home block', function () {
+    $old = Property::factory()->create(['title' => ['ka' => 'Old Flat', 'en' => 'Old Flat'], 'published_at' => now()->subDays(9)]);
+    $new = Property::factory()->create(['title' => ['ka' => 'New Flat', 'en' => 'New Flat'], 'published_at' => now()->subDay()]);
+    $vip = Property::factory()->create(['title' => ['ka' => 'Vip Flat', 'en' => 'Vip Flat'], 'published_at' => now()->subDays(20)]);
+    $vip->forceFill(['promotion_level' => 1])->save();
+
+    expect(array_column(app(HomepageData::class)->properties(), 'title'))->toBe(['Vip Flat', 'New Flat', 'Old Flat']);
+
+    Classified::factory()->create(['title' => ['ka' => 'Old Bike', 'en' => 'Old Bike'], 'published_at' => now()->subDays(5)]);
+    Classified::factory()->create(['title' => ['ka' => 'New Bike', 'en' => 'New Bike'], 'published_at' => now()->subHour()]);
+
+    expect(array_column(app(HomepageData::class)->classifieds(), 'title'))->toBe(['New Bike', 'Old Bike']);
+});

@@ -105,6 +105,8 @@ export function registerComponents(Alpine) {
             this.$root.querySelectorAll('[data-segment]').forEach((item) => {
                 item.hidden = this.value !== 'all' && item.dataset.segment !== this.value;
             });
+
+            this.$root.querySelector('[data-carousel-track]')?.scrollTo({ left: 0 });
         },
     }));
 
